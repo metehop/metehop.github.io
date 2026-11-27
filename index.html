@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="EAFjvrSYgq6wOXpa9cbtcRGDX1La8S88rQWGyPojKcA">
     <title>Metehop</title>
-    <!-- v151 - MODEL2 pondéré + UHI 5 coeffs réglables + calibration matin/ap-midi + logs terrain + optimisation grille -->
+    <!-- v152 - Précip. 16j pluie mm / neige cm + Microclimat V2.13 (27/11/2026, amorti) + Tmin du jour = minimum 00:00-12:00 (groupé par date calendaire, robuste DST) + corrections globales -->
     <meta name="description" content="Metehop : prévisions météo précises pour Grenoble et le Grésivaudan, détection d'inversions thermiques, neige et stations de ski, qualité de l'eau des rivières, nuits d'observation astronomique et bilan hydrique jardin. Données Open-Meteo, Hub'Eau, Pioupiou/OpenWindMap.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://metehop.github.io/">
@@ -1688,6 +1688,15 @@
         .sage-table td.cell-remarkable-rain  { box-shadow: inset 0 0 0 2px #29b6f6; border-radius: 6px; } /* bleu clair : forte pluie */
         .sage-table td.cell-remarkable-wind  { box-shadow: inset 0 0 0 2px #1b5e20; border-radius: 6px; } /* vert foncé : vent */
         .wind-gust-sub { display: block; font-size: 0.6rem; color: var(--text-muted); font-weight: 400; margin-top: 1px; }
+        /* Colonne « Précip. » du tableau 16 jours (v152) : pluie (mm) et neige (cm) ne partagent
+           jamais la même ligne — jamais de conversion mm -> cm. Une ligne par phénomène, sans
+           ellipsis (la cellule a overflow:hidden : on laisse le texte passer à la ligne). */
+        .sage-table td.precip-cell { white-space: normal; overflow: visible; line-height: 1.25; }
+        .precip-line { display: block; white-space: nowrap; font-size: 0.72rem; }
+        .precip-rain { color: var(--accent-blue); }
+        .precip-snow { color: #7048e8; }
+        html.dark .precip-rain { color: #7cc4ff; }
+        html.dark .precip-snow { color: #b9a0f5; }
 
         /* Carte "Chauffage : quand allumer / éteindre ?" (onglet Nature, ex-Hobby) */
         .heating-status-row {
@@ -3677,7 +3686,7 @@
                             <th style="width: 22%;">Matin</th>
                             <th style="width: 22%;">A.-M.</th>
                             <th style="width: 12%;">Min/<wbr>Max</th>
-                            <th style="width: 12%;">Précip.</th>
+                            <th style="width: 12%;" title="Pluie en mm, neige en cm — une ligne par phénomène">Précip.</th>
                             <th style="width: 11%;">Vent</th>
                             <th style="width: 10%; text-align: center;">Conf.</th>
                         </tr>
@@ -4651,6 +4660,7 @@
                                 <option value="2.1">Microclimat V2.1</option>
                                 <option value="2.11">Microclimat V2.11</option>
                                 <option value="2.12">Microclimat V2.12</option>
+                                <option value="2.13">Microclimat V2.13</option>
                             </select>
                         </div>
                     </div>
@@ -5186,8 +5196,8 @@
             <div class="sources-group">
                 <h4>Effets locaux (micro-climat)</h4>
                 <div class="sources-item">
-                    <strong>Modèle 2.1 / 2.11 / 2.12 — moteur physique générique (Europe)</strong>
-                    <span>Le sélecteur propose V2.1 et V2.11 (même physique, V2.11 étant une copie indépendante permettant de comparer les évolutions). Le modèle 2.1 n'utilise aucune table par ville : il calcule un profil horaire de correction ΔT(h) à partir de la topographie réelle (DEM Open-Meteo, 81 points / 16 azimuts) et de la météo prévue. Composantes : (1) refroidissement par rayonnement de longue d'onde nocturne, atténué par les nuages (poids bas/moyen/haut) et le vent effectif au sol abrité ; (2) cold-air-pooling en fonction du Sky View Factor, de l'encaissement d'horizon, de la fermeture du cirque et de la pente (un versant exposé ne stocke pas d'air froid) ; (3) extra de plaine ouverte ; (4) îlot de chaleur urbain Oke/Landsberg (nuit ×0,40, après-midi ×0,05–0,08 — AROME intègre déjà l'UHI des grandes villes) ; (5) résidu de nappe le jour en cirque fermé ; (6) apport solaire d'exposition de versant ; (7) chaleur piégée en vallée basse. Les niveaux de pression Open-Meteo (inversion d'altitude 0–6 h) modulent la stagnation. Constantes PHYS_MICRO calibrées sur les relevés des 22 et 23/09/2026 (Bessans, Tencin, Grenoble, Paris, Lyon, Nantes, Chamrousse) — erreur moyenne ≈ 0,6 °C sur ce jeu. Version 2.11 : même modèle, seuls deux coefficients de calibration nocturne réajustés sur les observations du 27/09/2026 (K_RAD 7,8 → 12,0 et K_UHI_N 0,40 → 0,20) — sélectionnable via le sélecteur « Modèle Microclimat » de la section « Metehop pour les geeks », V2.1 restant le défaut. Version 2.12 : mêmes coefficients de ciel clair que 2.11 (K_RAD, K_POOL, K_UHI_N… inchangés — un ciel dégagé donne exactement le même résultat), mais l'effet de la nébulosité est recalibré : la clarté est désormais multiplicative par couche (bas/moyen/haut, mêmes pourcentages que la « Coupe nuageuse par altitude », le nuage bas pesant selon sa base estimée T−Td), évaluée sur la nuit en cours (soirée de la veille dès 20 h + matin) et non sur l'heure seule ; la clarté nocturne est élevée à la puissance 2,5 (un ciel partiellement nuageux freine nettement le refroidissement, ciel clair inchangé) ; le pooling conserve un plancher qui dépend de la fermeture du cirque, de l'encaissement et d'une inversion d'altitude détectée. Le panneau compare V2.1, V2.11 et V2.12 sur le lieu et le jour affichés. Sources physiques : Rupp et al. 2020 (cold-air pools) ; Oke (UHI) ; études de valley cold pools.</span>
+                    <strong>Modèle 2.1 / 2.11 / 2.12 / 2.13 — moteur physique générique (Europe)</strong>
+                    <span>Le sélecteur propose V2.1, V2.11, V2.12 et V2.13 (même physique, chaque version ultérieure étant une copie indépendante permettant de comparer les évolutions). Le modèle 2.1 n'utilise aucune table par ville : il calcule un profil horaire de correction ΔT(h) à partir de la topographie réelle (DEM Open-Meteo, 81 points / 16 azimuts) et de la météo prévue. Composantes : (1) refroidissement par rayonnement de longue d'onde nocturne, atténué par les nuages (poids bas/moyen/haut) et le vent effectif au sol abrité ; (2) cold-air-pooling en fonction du Sky View Factor, de l'encaissement d'horizon, de la fermeture du cirque et de la pente (un versant exposé ne stocke pas d'air froid) ; (3) extra de plaine ouverte ; (4) îlot de chaleur urbain Oke/Landsberg (nuit ×0,40, après-midi ×0,05–0,08 — AROME intègre déjà l'UHI des grandes villes) ; (5) résidu de nappe le jour en cirque fermé ; (6) apport solaire d'exposition de versant ; (7) chaleur piégée en vallée basse. Les niveaux de pression Open-Meteo (inversion d'altitude 0–6 h) modulent la stagnation. Constantes PHYS_MICRO calibrées sur les relevés des 22 et 23/09/2026 (Bessans, Tencin, Grenoble, Paris, Lyon, Nantes, Chamrousse) — erreur moyenne ≈ 0,6 °C sur ce jeu. Version 2.11 : même modèle, seuls deux coefficients de calibration nocturne réajustés sur les observations du 27/09/2026 (K_RAD 7,8 → 12,0 et K_UHI_N 0,40 → 0,20) — sélectionnable via le sélecteur « Modèle Microclimat » de la section « Metehop pour les geeks », V2.1 restant le défaut. Version 2.12 : mêmes coefficients de ciel clair que 2.11 (K_RAD, K_POOL, K_UHI_N… inchangés — un ciel dégagé donne exactement le même résultat), mais l'effet de la nébulosité est recalibré : la clarté est désormais multiplicative par couche (bas/moyen/haut, mêmes pourcentages que la « Coupe nuageuse par altitude », le nuage bas pesant selon sa base estimée T−Td), évaluée sur la nuit en cours (soirée de la veille dès 20 h + matin) et non sur l'heure seule ; la clarté nocturne est élevée à la puissance 2,5 (un ciel partiellement nuageux freine nettement le refroidissement, ciel clair inchangé) ; le pooling conserve un plancher qui dépend de la fermeture du cirque, de l'encaissement et d'une inversion d'altitude détectée. Version 2.13 (27/11/2026) : V2.12 inchangé, 4 coefficients recalibrés de façon amortie (~50 % de l'écart observé, pour ne pas surajuster 5 points) sur les observations du 27/11/2026 — Bessans −10,0 → −12,0 attendu (relevé −13,8), Chamrousse −4,0 → −4,8 (−5,5), Grenoble +5,0 → +5,4 (+5,5), Tencin +4,0 → +4,7 (+5,2), Chambéry +4,0 → +3,4 (+2,8) ; MAE 1,64 → 0,74 °C, biais +0,96 → +0,50 °C en échantillon. Leviers : POOL_GAIN ×1,30 (pooling), ALT_RAD_K 1,8 °C au-delà de 900 m (radiatif d'altitude, pondéré par la fermeture du cirque), K_PLAIN 2,2 → 1,4, K_UHI_N 0,20 → 0,30. Le panneau compare V2.1, V2.11, V2.12 et V2.13 sur le lieu et le jour affichés. Sources physiques : Rupp et al. 2020 (cold-air pools) ; Oke (UHI) ; études de valley cold pools.</span>
                 </div>
                 <div class="sources-item">
                     <strong>Fond de vallée / cuvette — inversion thermique</strong>
@@ -6107,6 +6117,20 @@
             const rank = c => c >= 95 ? 8 : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 7 : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? 6 : (c >= 51 && c <= 57) ? 5 : (c === 45 || c === 48) ? 4 : c;
             const codes = [];
             for (let h = 6; h <= 20; h++) { const c = arr[start + h]; if (typeof c === 'number' && isFinite(c)) codes.push(Math.round(c)); }
+            if (!codes.length) return null;
+            const mode = list => { const m = {}; list.forEach(c => m[c] = (m[c] || 0) + 1); return +Object.keys(m).sort((a, b) => m[b] - m[a])[0]; };
+            for (let r = 8; r >= 4; r--) {
+                const hits = codes.filter(c => rank(c) === r);
+                if (hits.length >= (r === 8 ? 1 : 2)) return mode(hits);
+            }
+            return mode(codes.filter(c => rank(c) <= 3).length ? codes.filter(c => rank(c) <= 3) : codes);
+        }
+
+        // Variante de wmoDayCode() sur une liste de codes déjà filtrée par jour calendaire
+        // (v152, DST) : même règle (phénomène le plus sévère ≥ 2 h, orage ≥ 1 h).
+        function wmoDayCodeFromCodes(codesIn) {
+            const rank = c => c >= 95 ? 8 : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 7 : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? 6 : (c >= 51 && c <= 57) ? 5 : (c === 45 || c === 48) ? 4 : c;
+            const codes = (codesIn || []).filter(c => typeof c === 'number' && isFinite(c)).map(c => Math.round(c));
             if (!codes.length) return null;
             const mode = list => { const m = {}; list.forEach(c => m[c] = (m[c] || 0) + 1); return +Object.keys(m).sort((a, b) => m[b] - m[a])[0]; };
             for (let r = 8; r >= 4; r--) {
@@ -10555,10 +10579,11 @@ render16DayTable();
         }
 
         // ============================================================================
-        // SÉLECTEUR DE MODÈLE MICROCLIMAT (27/09/2026) — V2.1 (défaut) / V2.11
+        // SÉLECTEUR DE MODÈLE MICROCLIMAT (27/09/2026, V2.12 02/10/2026, V2.13 27/11/2026) — V2.1 (défaut) / V2.11 / V2.12 / V2.13
         // ============================================================================
         // Rôle : afficher le modèle actif, ses coefficients et la validation, et permettre de
-        // basculer vers V2.11 (recalibrage nocturne uniquement, voir PHYS_MICRO_V211). Le
+        // basculer vers V2.11 / V2.12 / V2.13 (recalibrages par coefficients uniquement,
+        // voir PHYS_MICRO_V211 / PHYS_MICRO_V212 / PHYS_MICRO_V213). Le
         // changement est persisté et piloté par getMicroCoefficients() dans le moteur.
         // ============================================================================
         const MICRO_MODEL_COEF_LABELS = {
@@ -10583,19 +10608,31 @@ render16DayTable();
             NIGHT_MEMORY: 'Poids de la clarté moyenne de la nuit vs. clarté de l\'heure',
             POOL_CLOUD_EXP: 'Exposant de sensibilité du pooling à la nébulosité',
             POOL_RETAIN: 'Part max du pooling conservée sous nuages (cirque fermé encaissé)',
-            POOL_RETAIN_NOSTAB: 'Multiplicateur du plancher sans inversion d\'altitude détectée'
+            POOL_RETAIN_NOSTAB: 'Multiplicateur du plancher sans inversion d\'altitude détectée',
+            POOL_GAIN: 'V2.13 — multiplicateur du cold-air-pooling',
+            ALT_RAD_K: 'V2.13 — refroidissement radiatif d\'altitude (à clarté/vent pleins)',
+            ALT_RAD_BASE_M: 'V2.13 — altitude au-delà de laquelle ce terme s\'applique'
         };
 
         function renderMicroModelPanel() {
+            const isV213 = microModelVersion === '2.13';
             const isV212 = microModelVersion === '2.12';
             const isV211 = microModelVersion === '2.11';
             const sel = document.getElementById('micro-model-select');
-            if (sel) sel.value = isV212 ? '2.12' : (isV211 ? '2.11' : '2.1');
+            if (sel) sel.value = isV213 ? '2.13' : (isV212 ? '2.12' : (isV211 ? '2.11' : '2.1'));
             const nameEl = document.getElementById('micro-model-active-name');
-            if (nameEl) nameEl.innerText = 'Microclimat ' + (isV212 ? 'V2.12' : (isV211 ? 'V2.11' : 'V2.1'));
+            if (nameEl) nameEl.innerText = 'Microclimat ' + (isV213 ? 'V2.13' : (isV212 ? 'V2.12' : (isV211 ? 'V2.11' : 'V2.1')));
             const descEl = document.getElementById('micro-model-description');
             if (descEl) {
-                descEl.innerHTML = isV212
+                descEl.innerHTML = isV213
+                    ? '<b>V2.13 = V2.12 avec 4 coefficients recalibrés (physique nuages V2.12 inchangée, V2.12 strictement inchangé).</b> Calibration amortie (~50 % de l\'écart observé, pour ne pas surajuster 5 points) du 27/11/2026 : <b>POOL_GAIN ×1,30</b> (pooling renforcé là où une nappe existe déjà), <b>ALT_RAD_K 1,8 °C au-delà de 900 m</b> (refroidissement radiatif d\'altitude, pondéré par la fermeture du cirque), <b>K_PLAIN 2,2 → 1,4</b> (plaine ouverte moins refroidie), <b>K_UHI_N 0,20 → 0,30</b> (îlot de chaleur nocturne renforcé).<br><table style="width:100%; border-collapse:collapse; font-size:0.68rem; margin-top:6px;"><thead><tr style="color:var(--text-muted); text-align:right;"><th style="padding:2px 4px; text-align:left;">Ville</th><th style="padding:2px 4px;">V2.12</th><th style="padding:2px 4px;">V2.13 attendue</th><th style="padding:2px 4px;">Relevé</th><th style="padding:2px 4px;">Écart V2.12 → V2.13</th></tr></thead><tbody>'
+                    + '<tr><td style="padding:2px 4px; text-align:left;">Bessans</td><td style="padding:2px 4px; text-align:right;">−10,0°</td><td style="padding:2px 4px; text-align:right;">−12,0°</td><td style="padding:2px 4px; text-align:right;">−13,8°</td><td style="padding:2px 4px; text-align:right;">+3,8 → +1,8</td></tr>'
+                    + '<tr><td style="padding:2px 4px; text-align:left;">Chamrousse</td><td style="padding:2px 4px; text-align:right;">−4,0°</td><td style="padding:2px 4px; text-align:right;">−4,8°</td><td style="padding:2px 4px; text-align:right;">−5,5°</td><td style="padding:2px 4px; text-align:right;">+1,5 → +0,7</td></tr>'
+                    + '<tr><td style="padding:2px 4px; text-align:left;">Grenoble</td><td style="padding:2px 4px; text-align:right;">+5,0°</td><td style="padding:2px 4px; text-align:right;">+5,4°</td><td style="padding:2px 4px; text-align:right;">+5,5°</td><td style="padding:2px 4px; text-align:right;">−0,5 → −0,1</td></tr>'
+                    + '<tr><td style="padding:2px 4px; text-align:left;">Tencin</td><td style="padding:2px 4px; text-align:right;">+4,0°</td><td style="padding:2px 4px; text-align:right;">+4,7°</td><td style="padding:2px 4px; text-align:right;">+5,2°</td><td style="padding:2px 4px; text-align:right;">−1,2 → −0,5</td></tr>'
+                    + '<tr><td style="padding:2px 4px; text-align:left;">Chambéry</td><td style="padding:2px 4px; text-align:right;">+4,0°</td><td style="padding:2px 4px; text-align:right;">+3,4°</td><td style="padding:2px 4px; text-align:right;">+2,8°</td><td style="padding:2px 4px; text-align:right;">+1,2 → +0,6</td></tr>'
+                    + '</tbody></table><div style="margin-top:4px;">MAE 1,64 → 0,74 °C, biais +0,96 → +0,50 °C (en échantillon, 5 points — résidus volontaires, à revalider sur d\'autres nuits).</div>'
+                    : isV212
                     ? '<b>V2.12 = V2.11 avec l\'effet de la nébulosité recalibré.</b> Ciel dégagé : résultat identique à V2.11 (mêmes K_RAD, K_POOL, K_UHI_N). Nuages : clarté multiplicative par couche (bas/moyen/haut — mêmes données que la « Coupe nuageuse par altitude »), moyennée sur la nuit en cours, et pooling plus sensible aux nuages mais avec un plancher lié au relief (cirque fermé, encaissement) et à la stabilité d\'altitude. Aucune équation de V2.1/V2.11 n\'est modifiée.'
                     : isV211
                     ? '<b>V2.11 = modèle physique V2.1 avec coefficients de calibration nocturne réajustés à partir des observations du 27/09/2026.</b> Ce n\'est pas un nouveau modèle physique : aucune équation, aucune condition, aucune donnée d\'entrée n\'a changé — seuls <b>K_RAD (7.8 → 12.0)</b> et <b>K_UHI_N (0.40 → 0.20)</b> diffèrent. Sur les 4 lieux observés, la MAE passe de 2.1 à 0.5 °C et le biais moyen de +2.1 à +0.05 °C.'
@@ -10609,16 +10646,22 @@ render16DayTable();
                 const v21 = PHYS_MICRO[k];
                 const v211 = PHYS_MICRO_V211[k];
                 const v212 = PHYS_MICRO_V212[k];
+                const v213 = PHYS_MICRO_V213[k];
                 const changed = (v21 !== v211);
+                const changed213 = (v212 !== v213);
                 const badge = changed
                     ? ' <span style="font-size:0.58rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--accent-orange);">réajusté</span>'
                     : '';
+                const badge213 = changed213
+                    ? ' <span style="font-size:0.58rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--accent-orange);">V2.13</span>'
+                    : '';
                 rows += '<tr>'
-                    + '<td style="padding:3px 6px; white-space:nowrap;"><b>' + k + '</b>' + badge + '</td>'
+                    + '<td style="padding:3px 6px; white-space:nowrap;"><b>' + k + '</b>' + badge + badge213 + '</td>'
                     + '<td style="padding:3px 6px; color:var(--text-muted);">' + (MICRO_MODEL_COEF_LABELS[k] || '') + '</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v21 + '</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v211 + '</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v212 + '</td>'
+                    + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v213 + '</td>'
                     + '</tr>';
             });
             Object.keys(PHYS_MICRO_V212_NEW).forEach(function (k) {
@@ -10628,9 +10671,20 @@ render16DayTable();
                     + '<td style="padding:3px 6px; text-align:right;">—</td>'
                     + '<td style="padding:3px 6px; text-align:right;">—</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V212_NEW[k] + '</td>'
+                    + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V213[k] + '</td>'
                     + '</tr>';
             });
-            coefsEl.innerHTML = '<div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--text-muted);">Coefficients par version (PHYS_MICRO · PHYS_MICRO_V211 · PHYS_MICRO_V212) — indépendants du sélecteur</div>'
+            Object.keys(PHYS_MICRO_V213_NEW).forEach(function (k) {
+                rows += '<tr>'
+                    + '<td style="padding:3px 6px; white-space:nowrap;"><b>' + k + '</b> <span style="font-size:0.58rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--accent-orange);">V2.13</span></td>'
+                    + '<td style="padding:3px 6px; color:var(--text-muted);">' + (MICRO_MODEL_COEF_LABELS[k] || '') + '</td>'
+                    + '<td style="padding:3px 6px; text-align:right;">—</td>'
+                    + '<td style="padding:3px 6px; text-align:right;">—</td>'
+                    + '<td style="padding:3px 6px; text-align:right;">—</td>'
+                    + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V213_NEW[k] + '</td>'
+                    + '</tr>';
+            });
+            coefsEl.innerHTML = '<div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--text-muted);">Coefficients par version (PHYS_MICRO · PHYS_MICRO_V211 · PHYS_MICRO_V212 · PHYS_MICRO_V213) — indépendants du sélecteur. V2.12 est inchangé : seules les cases « V2.13 » diffèrent de V2.12.</div>'
                 + '<table style="width:100%; border-collapse:collapse; font-size:0.69rem; margin-top:4px;">'
                 + '<thead><tr style="color:var(--text-muted); text-align:right;">'
                 + '<th style="padding:3px 6px; text-align:left; border-bottom:1px solid rgba(0,0,0,0.12);">Constante</th>'
@@ -10638,6 +10692,7 @@ render16DayTable();
                 + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.1</th>'
                 + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.11</th>'
                 + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.12</th>'
+                + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.13</th>'
                 + '</tr></thead><tbody>' + rows + '</tbody></table>';
         }
 
@@ -10656,7 +10711,7 @@ render16DayTable();
                 return;
             }
             let rows = '';
-            ['2.1', '2.11', '2.12'].forEach(function (ver) {
+            ['2.1', '2.11', '2.12', '2.13'].forEach(function (ver) {
                 let res = null;
                 try { res = computePhysicalMicroClimateModel(d, microClimateGeoSignals, ver); } catch (e) { res = null; }
                 let mn = 0, mh = null;
@@ -10684,7 +10739,7 @@ render16DayTable();
         }
 
         function onMicroModelChange(value) {
-            const v = (value === '2.12') ? '2.12' : ((value === '2.11') ? '2.11' : '2.1');
+            const v = (value === '2.13') ? '2.13' : ((value === '2.12') ? '2.12' : ((value === '2.11') ? '2.11' : '2.1'));
             if (v === microModelVersion) { renderMicroModelPanel(); return; }
             microModelVersion = v;
             try { localStorage.setItem('metehop_micro_model_v1', v); } catch (e) { /* préférence non conservée */ }
@@ -11116,11 +11171,59 @@ render16DayTable();
         };
         const PHYS_MICRO_V212 = Object.assign({}, PHYS_MICRO_V211, PHYS_MICRO_V212_NEW);
 
+        // ===========================================================================
+        // MICROCLIMAT V2.13 (27/11/2026) — recalibration AMORTIE sur 5 observations.
+        // V2.12 est STRICTEMENT INCHANGÉ (objet ci-dessus jamais réécrit) : V2.13 est un
+        // nouvel objet qui hérite de V2.12 (dont toute la physique nuages V2.12) et ne
+        // modifie que 4 coefficients. Aucune équation n'est ajoutée/modifiée, sauf deux
+        // termes déjà paramétrés par ces coefficients (voir computePhysicalMicroClimateModel).
+        //
+        // Observations du 27/11/2026 (prévision V2.12 / relevé) et écart V2.12 = prév. − réel :
+        //   Bessans   −10,0 / −13,8  → +3,8  (cirque d'altitude, accumulation d'air froid)
+        //   Chamrousse −4,0 / −5,5   → +1,5  (station d'altitude, versant)
+        //   Grenoble  +5,0 / +5,5   → −0,5  (grande ville : UHI nocturne sous-estimé)
+        //   Tencin    +4,0 / +5,2   → −1,2  (plaine ouverte : refroidissement de plaine trop fort)
+        //   Chambéry  +4,0 / +2,8   → +1,2  (cuvette : pooling sous-estimé)
+        //   MAE V2.12 = 1,64 °C, biais moyen = +0,96 °C (modèle trop chaud en moyenne).
+        //
+        // Principe anti-surajustement : on ne corrige qu'~50 % de l'écart observé sur chaque
+        // archétype (correction amortie), avec des leviers PHYSIQUES génériques — jamais de
+        // table par ville (interdit par le principe V2.1) et jamais de correction par ville.
+        // Les 4 leviers, et la correction attendue sur l'archétype correspondant :
+        //   1. POOL_GAIN 1,30 — pooling ×1,30 : refroidit là où une nappe existe déjà
+        //      (cirque/cuvette), pas ailleurs. Bessans ≈ −1,2, Chamrousse ≈ −0,4, Chambéry ≈ −0,6.
+        //   2. ALT_RAD_K 1,8 au-delà de ALT_RAD_BASE_M 900 m, pondéré par la fermeture du
+        //      cirque (0,4 + 0,6·closed) : refroidissement radiatif d'altitude (air plus sec,
+        //      ciel plus transparent). Bessans ≈ −0,8, Chamrousse ≈ −0,4, plaine/ville = 0.
+        //   3. K_PLAIN 2,2 → 1,4 — refroidissement de plaine ouverte réduit : réchauffe les
+        //      plaines ouvertes (Tencin ≈ +0,6), sans effet en ville/cuvette (SVF/encaissement).
+        //   4. K_UHI_N 0,20 → 0,30 — UHI nocturne renforcé : réchauffe les grandes villes
+        //      (Grenoble ≈ +0,4), sans effet sur les petites communes (seuil pop ≥ 150 000 inchangé).
+        // Corrections totales attendues (amorties) : Bessans −2,0 ; Chamrousse −0,8 ;
+        // Grenoble +0,4 ; Tencin +0,7 ; Chambéry −0,6.
+        // Après correction (estimation archétype, en échantillon sur ces 5 points) :
+        //   Bessans −12,0 (écart +1,8), Chamrousse −4,8 (+0,7), Grenoble +5,4 (−0,1),
+        //   Tencin +4,7 (−0,5), Chambéry +3,4 (+0,6) → MAE 0,74 °C, biais +0,50 °C.
+        // Des résidus VOLONTAIRES subsistent (on n'a pas cherché le zéro) : avec 5 points,
+        // un ajustement exact serait du surajustement. À revalider sur d'autres nuits avant
+        // tout nouveau resserrage.
+        // ===========================================================================
+        const PHYS_MICRO_V213_OVERRIDES = {
+            K_PLAIN: 1.4,   // 2,2 en V2.12 : plaine ouverte moins refroidie
+            K_UHI_N: 0.30   // 0,20 en V2.12 : îlot de chaleur nocturne renforcé
+        };
+        const PHYS_MICRO_V213_NEW = {
+            POOL_GAIN: 1.30,      // multiplicateur du cold-air-pooling (1 = V2.12)
+            ALT_RAD_K: 1.8,       // refroidissement radiatif d'altitude (°C, à clarté/vent pleins)
+            ALT_RAD_BASE_M: 900   // altitude au-delà de laquelle ce terme s'applique (m)
+        };
+        const PHYS_MICRO_V213 = Object.assign({}, PHYS_MICRO_V212, PHYS_MICRO_V213_OVERRIDES, PHYS_MICRO_V213_NEW);
+
         // Modèle microclimat sélectionné par l'utilisateur : '2.1' (défaut, inchangé), '2.11' ou '2.12'.
         let microModelVersion = '2.1';
         try {
             const storedMicroModel = localStorage.getItem('metehop_micro_model_v1');
-            if (storedMicroModel === '2.11' || storedMicroModel === '2.12') microModelVersion = storedMicroModel;
+            if (storedMicroModel === '2.11' || storedMicroModel === '2.12' || storedMicroModel === '2.13') microModelVersion = storedMicroModel;
         } catch (e) { /* localStorage indisponible : on garde V2.1 */ }
 
         // Point d'entrée unique des coefficients dans le moteur : c'est bien le sélecteur qui
@@ -11128,6 +11231,7 @@ render16DayTable();
         // `ver` optionnel : permet de calculer une autre version sans changer la sélection (comparaison).
         function getMicroCoefficients(ver) {
             const v = ver || microModelVersion;
+            if (v === '2.13') return PHYS_MICRO_V213;
             if (v === '2.12') return PHYS_MICRO_V212;
             return v === '2.11' ? PHYS_MICRO_V211 : PHYS_MICRO;
         }
@@ -11276,9 +11380,13 @@ render16DayTable();
             const buildingCount = sig.buildingCount;
             const nearestWater = sig.nearestWater;
             // Jeu de coefficients selon le modèle choisi dans "Metehop pour les geeks" :
-            // PHYS_MICRO (V2.1, défaut) ou PHYS_MICRO_V211 (V2.11). Aucune autre différence.
+            // PHYS_MICRO (V2.1, défaut), PHYS_MICRO_V211, PHYS_MICRO_V212 ou PHYS_MICRO_V213.
             const C = getMicroCoefficients(versionOverride);
             const isV212 = (versionOverride || microModelVersion) === '2.12';
+            const isV213 = (versionOverride || microModelVersion) === '2.13';
+            // V2.13 hérite de toute la physique nuages V2.12 : les branches V2.12 s'appliquent
+            // aussi à V2.13 (isV212orLater), seules les valeurs des coefficients diffèrent.
+            const isV212orLater = isV212 || isV213;
             const sunriseH = physSunriseHour(dayIdx);
             const hourly = weatherData.hourly;
             const dayStart = dayIdx * 24;
@@ -11307,13 +11415,13 @@ render16DayTable();
             // Pour V2.1/V2.11 : effClear reste null et clrLW/clrPool = clarté d'origine (aucun changement).
             let effClear = null, cloudInfo = null;
             let poolRetain = 0;
-            if (isV212) {
+            if (isV212orLater) {
                 effClear = physNightClearness212(hourly, dayIdx, sunriseH, C);
                 poolRetain = C.POOL_RETAIN * closed * physClamp(encM / 400, 0, 1)
                     * ((fStag > 1) ? 1 : C.POOL_RETAIN_NOSTAB);
             }
 
-            const components = { pool: [], rad: [], uhiN: [], plain: [], resid: [], uhiD: [], aspect: [], vday: [] };
+            const components = { pool: [], rad: [], uhiN: [], plain: [], alt: [], resid: [], uhiD: [], aspect: [], vday: [] };
             const hourlyDelta = [];
             let maxNightDelta = 0, maxDayDelta = 0;
             let poolMorning = 0, poolMorningN = 0;
@@ -11328,8 +11436,8 @@ render16DayTable();
                 const cloudTotal = (typeof hourly.cloud_cover[idx] === 'number') ? hourly.cloud_cover[idx] : (low + mid + high) / 3;
                 // clarté LW : low pèse moins (brouillard = conséquence de la nappe)
                 const clearness = physClamp(1 - (0.5 * low + 0.35 * mid + 0.15 * high) / 100 / 0.9, 0, 1);
-                const clrLW = isV212 ? effClear[h] : clearness;
-                const clrPool = isV212 ? (poolRetain + (1 - poolRetain) * Math.pow(effClear[h], C.POOL_CLOUD_EXP)) : clearness;
+                const clrLW = isV212orLater ? effClear[h] : clearness;
+                const clrPool = isV212orLater ? (poolRetain + (1 - poolRetain) * Math.pow(effClear[h], C.POOL_CLOUD_EXP)) : clearness;
                 // vent effectif au sol (abrité si encaissé)
                 const uEff = wind * (0.4 + 0.6 * svf);
                 const fWind = Math.pow(physClamp(1 - uEff / C.WIND_REF, 0, 1), C.WIND_EXP);
@@ -11338,8 +11446,8 @@ render16DayTable();
 
                 // 1. Rayonnement LW nocturne
                 const dRad = -C.K_RAD * clrLW * fWind * urbanMix * (0.55 + 0.45 * skyLoss) * (0.35 + 0.65 * flat) * fLocal;
-                // 2. Cold-air-pooling
-                const dPool = -C.K_POOL * skyLoss * fEnc * clrPool * fWind * drainageMix * flat * closed * fLocal * fStag;
+                // 2. Cold-air-pooling (V2.13 : × POOL_GAIN, cf. PHYS_MICRO_V213)
+                const dPool = -C.K_POOL * skyLoss * fEnc * clrPool * fWind * drainageMix * flat * closed * fLocal * fStag * (isV213 ? (C.POOL_GAIN || 1) : 1);
                 // 3. Plaine ouverte
                 const dPlain = (svf > 0.9 && encM < 80 && elev < 400)
                     ? -C.K_PLAIN * clrLW * fWind * urbanMix : 0;
@@ -11349,7 +11457,15 @@ render16DayTable();
                     dUhiN = oke * C.K_UHI_N * clrLW * physClamp(1 - wind / 25, 0, 1);
                 }
 
-                const dNoct = (dRad + dPool + dPlain) * wNight + dUhiN * wNight;
+                // 2b. Refroidissement radiatif d'altitude (V2.13 uniquement) : au-delà de
+                // ALT_RAD_BASE_M, pondéré par la fermeture du cirque — un cirque d'altitude
+                // fermé (Bessans) refroidit plus qu'un versant d'altitude ouvert (Chamrousse).
+                let dAlt = 0;
+                if (isV213) {
+                    const altFrac = physClamp((elev - (C.ALT_RAD_BASE_M || 900)) / 1000, 0, 1);
+                    if (altFrac > 0) dAlt = -C.ALT_RAD_K * clrLW * fWind * altFrac * (0.4 + 0.6 * closed) * urbanMix;
+                }
+                const dNoct = (dRad + dPool + dPlain + dAlt) * wNight + dUhiN * wNight;
 
                 // 5. Résidu de nappe le jour — uniquement si le ciel est vraiment bridé (SVF bas).
                 //    Un cirque alpin au sol peut avoir SVF≈0.9 (ciel ouvert au zénith) : le refroidissement
@@ -11388,13 +11504,14 @@ render16DayTable();
                 components.rad.push(Math.round(dRad * wNight * 100) / 100);
                 components.uhiN.push(Math.round(dUhiN * wNight * 100) / 100);
                 components.plain.push(Math.round(dPlain * wNight * 100) / 100);
+                components.alt.push(Math.round(dAlt * wNight * 100) / 100);
                 components.resid.push(Math.round(dResid * 100) / 100);
                 components.uhiD.push(Math.round(dUhiD * 100) / 100);
                 components.aspect.push(Math.round(dAspect * 100) / 100);
                 components.vday.push(Math.round(dVday * 100) / 100);
 
                 if (h >= 5 && h <= 9) {
-                    poolMorning += (dRad + dPool + dPlain) * wNight;
+                    poolMorning += (dRad + dPool + dPlain + dAlt) * wNight;
                     poolMorningN++;
                 }
                 if (Math.abs(dNoct) > Math.abs(maxNightDelta)) maxNightDelta = dNoct;
@@ -11414,6 +11531,7 @@ render16DayTable();
             const hasResid = components.resid.some(v => v <= -0.4);
             const hasAspect = components.aspect.some(v => v >= 0.5);
             const hasPlain = components.plain.some(v => v <= -0.3);
+            const hasAlt = components.alt.some(v => v <= -0.3);
             const hasVday = components.vday.some(v => v >= 0.4);
 
             if (hasPool) {
@@ -11422,6 +11540,10 @@ render16DayTable();
             if (hasPlain) {
                 const pl = Math.round(components.plain.reduce((a, b) => a + b, 0) / 24 * 10) / 10;
                 chips.push({ emoji: '🌡️', alert: true, label: `Refroidissement radiatif de plaine — <strong>${Number(pl).toFixed(1)}°C nuit</strong>` });
+            }
+            if (hasAlt) {
+                const al = Math.round(Math.min(...components.alt) * 10) / 10;
+                chips.push({ emoji: '🏔️', alert: true, label: `Refroidissement radiatif d'altitude — <strong>${Number(al).toFixed(1)}°C nuit</strong> <em>(alt. ${Math.round(elev)} m)</em>` });
             }
             if (hasUhiN) {
                 const un = Math.round(Math.max(...components.uhiN) * 10) / 10;
@@ -11439,7 +11561,7 @@ render16DayTable();
             if (hasVday) {
                 chips.push({ emoji: '🌄', alert: false, label: `Chaleur piégée en vallée basse — <strong>+${Number(Math.max(...components.vday)).toFixed(1)}°C jour</strong>` });
             }
-            if (isV212) {
+            if (isV212orLater) {
                 let cm = 0, cn = 0;
                 for (let h = 5; h <= 9; h++) { cm += effClear[h]; cn++; }
                 const morningClear = cn ? cm / cn : 1;
@@ -14842,16 +14964,86 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
         // Metehop affiche réellement à l'écran.
         let modelDisagreementRows = [];
 
+        // ---- Tmin du jour = minimum 00:00-12:00 inclus (v152) ----
+        // Règle Metehop : le minimum d'un jour calendaire est cherché uniquement entre 00:00 et
+        // 12:00 inclus. Une température de fin de journée (ex. 23:00, déjà plus froide que midi)
+        // n'est JAMAIS le minimum du jour : elle appartient à la descente vers le minimum du
+        // lendemain matin. Le maximum, lui, reste cherché sur toute la journée.
+        // Les heures sont lues dans hourly.time (heure locale du lieu, fuseau Open-Meteo
+        // timezone=auto) et les heures sont regroupées par DATE CALENDAIRE (daily.time), pas par
+        // tranches de 24 h : un jour de changement d'heure (23 h au printemps, 25 h à l'automne)
+        // ne décale donc plus les jours suivants. Si hourly.time / daily.time manquent, repli sur
+        // des tranches de 24 h. Si aucune valeur 00:00-12:00 n'existe, min = null (jamais de
+        // repli sur l'après-midi).
+        function dayHourIndices(dayIdx) {
+            if (!weatherData || !weatherData.hourly || !weatherData.hourly.time) return [];
+            const times = weatherData.hourly.time;
+            let dateStr = null;
+            if (weatherData.daily && weatherData.daily.time && weatherData.daily.time[dayIdx]) dateStr = weatherData.daily.time[dayIdx];
+            else if (times[dayIdx * 24]) dateStr = times[dayIdx * 24].split('T')[0];
+            if (dateStr) {
+                const out = [];
+                for (let i = 0; i < times.length; i++) { if (times[i] && times[i].split('T')[0] === dateStr) out.push(i); }
+                if (out.length) return out;
+            }
+            const s = dayIdx * 24, out = [];
+            for (let i = s; i < Math.min(s + 24, times.length); i++) out.push(i);
+            return out;
+        }
+        function hourOfTimeStr(ts) {
+            const h = parseInt(((ts || '').split('T')[1] || '00').slice(0, 2), 10);
+            return isFinite(h) ? h : 0;
+        }
+        // Températures ajustées micro-climat + heures du jour, et min (00-12) / max (journée).
+        function dayAdjustedTempsForDay(dayIdx) {
+            const idxs = dayHourIndices(dayIdx);
+            if (!idxs.length || !weatherData || !weatherData.hourly || !weatherData.hourly.temperature_2m) return { indices: idxs, hourOffsets: [], adjusted: [], min: null, minHour: null, max: null };
+            const raw = idxs.map(i => weatherData.hourly.temperature_2m[i]);
+            const hourOffsets = idxs.map(i => hourOfTimeStr(weatherData.hourly.time[i]));
+            let adjusted;
+            try { adjusted = applyMicroClimateToTemps(raw, hourOffsets, dayIdx); } catch (e) { adjusted = raw; }
+            let min = null, minHour = null, max = null;
+            adjusted.forEach((v, j) => {
+                if (typeof v !== 'number' || !isFinite(v)) return;
+                if (hourOffsets[j] <= 12 && (min === null || v < min)) { min = v; minHour = hourOffsets[j]; }
+                if (max === null || v > max) max = v;
+            });
+            return { indices: idxs, hourOffsets, adjusted, min, minHour, max };
+        }
+        function dayMorningMin(adjustedTemps, hourOffsets) {
+            let min = null, hour = null;
+            (adjustedTemps || []).forEach((v, j) => {
+                const h = hourOffsets ? hourOffsets[j] : j;
+                if (typeof v !== 'number' || !isFinite(v) || h < 0 || h > 12) return;
+                if (min === null || v < min) { min = v; hour = h; }
+            });
+            return { min, hour };
+        }
+        function valueAtHour(adjusted, hourOffsets, hour) {
+            for (let j = 0; j < (adjusted || []).length; j++) { if (hourOffsets[j] === hour && typeof adjusted[j] === 'number') return adjusted[j]; }
+            return null;
+        }
+        // Cellule « Précip. » du tableau 16 jours (v152) : pluie en mm (donnée hourly.rain),
+        // neige en cm (donnée hourly.snowfall, JAMAIS convertie depuis la pluie). Les deux
+        // phénomènes le même jour = deux lignes distinctes. Seuil 0,05 : en dessous, l'arrondi
+        // à 0,1 donnerait « 0,0 » et masquerait la lecture. Sans précipitation : « 0,0mm »
+        // comme avant. Échappe les valeurs : ce sont des nombres, jamais du HTML externe.
+        function formatPrecipCell(rainMm, snowCm) {
+            const rain = (typeof rainMm === 'number' && isFinite(rainMm)) ? rainMm : 0;
+            const snow = (typeof snowCm === 'number' && isFinite(snowCm)) ? snowCm : 0;
+            const hasRain = rain > 0.05, hasSnow = snow > 0.05;
+            if (!hasRain && !hasSnow) return '<span class="precip-line precip-rain">0,0mm</span>';
+            let out = '';
+            if (hasRain) out += `<span class="precip-line precip-rain">${rain.toFixed(1).replace('.', ',')}mm</span>`;
+            if (hasSnow) out += `<span class="precip-line precip-snow">${snow.toFixed(1).replace('.', ',')}cm</span>`;
+            return out;
+        }
+
         // Min/max des températures telles que Metehop les affiche (micro-climat compris), jour donné.
         function displayedDayMaxMin(dayIdx) {
-            if (!weatherData || !weatherData.hourly || !weatherData.hourly.temperature_2m) return { min: null, max: null };
-            const start = dayIdx * 24;
-            const temps = weatherData.hourly.temperature_2m.slice(start, start + 24);
-            const hourOffsets = Array.from({ length: temps.length }, (_, h) => h);
-            let adjusted;
-            try { adjusted = applyMicroClimateToTemps(temps, hourOffsets, dayIdx); }
-            catch (e) { adjusted = temps; }
-            return { min: Math.min(...adjusted), max: Math.max(...adjusted) };
+            // Tmin 00:00-12:00 (v152, voir dayAdjustedTempsForDay) ; Tmax sur toute la journée.
+            const d = dayAdjustedTempsForDay(dayIdx);
+            return { min: d.min, max: d.max, minHour: d.minHour };
         }
 
         // Cumul de précipitations tel que Metehop l'affiche (les ajustements micro-climat
@@ -14862,8 +15054,8 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
             if (!weatherData || !weatherData.hourly) return null;
             const arr = weatherData.hourly.precipitation || weatherData.hourly.rain;
             if (!arr) return null;
-            const start = dayIdx * 24;
-            return arr.slice(start, start + 24).reduce((a, b) => a + (b || 0), 0);
+            // Jour calendaire (v152, DST) : somme sur les heures de la date, pas sur 24 h.
+            return dayHourIndices(dayIdx).reduce((a, i) => a + (arr[i] || 0), 0);
         }
 
         function renderModelDisagreementCard(rows) {
@@ -15218,18 +15410,19 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
                 const dayName = idx === 0 ? "Aujourd'hui" : d.toLocaleDateString('fr-FR', { weekday: 'short' });
                 const dateStr = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
                 const start = idx * 24;
-                const temps = weatherData.hourly.temperature_2m.slice(start, start + 24);
                 // Corrigé le 06/09/2026 : ce carrousel ("Explorer la journée") affichait toujours le
                 // maximum BRUT du modèle, jamais ajusté par le micro-climat — et n'était de toute façon
                 // jamais reconstruit une fois l'analyse micro-climat terminée (voir analyzeLocalEffects
                 // / onMicroClimateToggleChange, qui appellent désormais renderCarousel() comme
                 // render16DayTable()). Même logique par jour que le tableau 16j : voir
                 // computeMicroClimateDayEffects() / getMicroClimateAdjustmentsForDay().
-                const hourOffsetsCarousel = Array.from({ length: temps.length }, (_, h) => h);
-                const adjustedTemps = applyMicroClimateToTemps(temps, hourOffsetsCarousel, idx);
-                const maxT = Math.round(Math.max(...adjustedTemps));
-                const minT = Math.round(Math.min(...adjustedTemps));
-                const cond = wmoCond(wmoDayCode(start));
+                // Tmin 00:00-12:00 (v152) sur le jour calendaire ; code sur les heures 6-20 du même jour.
+                const dInfoCarousel = dayAdjustedTempsForDay(idx);
+                const maxT = (dInfoCarousel.max === null) ? '--' : Math.round(dInfoCarousel.max);
+                const minT = (dInfoCarousel.min === null) ? '--' : Math.round(dInfoCarousel.min);
+                const minHourAttr = (dInfoCarousel.minHour === null) ? '' : ` title="Minimum 00:00-12:00, à ${dInfoCarousel.minHour}h"`;
+                const dayCodesCarousel = dInfoCarousel.indices.filter(i => { const hh = hourOfTimeStr(weatherData.hourly.time[i]); return hh >= 6 && hh <= 20; }).map(i => weatherData.hourly.weather_code[i]);
+                const cond = wmoCond(wmoDayCodeFromCodes(dayCodesCarousel));
 
                 const tab = document.createElement('div');
                 // Corrigé le 06/09/2026 : reconstruire ce carrousel après coup (nouvel ajustement
@@ -15247,7 +15440,7 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
                 // body.simple-mode .day-tab, qui réduit la hauteur de ces cases (ajouté le 07/09/2026,
                 // sur demande). Mode Expert inchangé : uniquement le maximum, comme avant.
                 // Modif 20/09/2026 : min en bleu, max en rouge (demande utilisateur) — affiché dans tous les modes
-                const tempDisplay = `<span class="temp-min">${minT}°</span><span class="temp-sep"> / </span><span class="temp-max">${maxT}°</span>`;
+                const tempDisplay = `<span class="temp-min"${minHourAttr}>${minT}°</span><span class="temp-sep"> / </span><span class="temp-max">${maxT}°</span>`;
 
                 tab.innerHTML = `
                     <div class="day-tab-name">${dayName}</div>
@@ -16003,17 +16196,16 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
                 windCompactEl.style.display = 'none';
             }
 
-            const temps = weatherData.hourly.temperature_2m.slice(start, end);
-            const rain = weatherData.hourly.rain ? weatherData.hourly.rain.slice(start, end) : weatherData.hourly.precipitation.slice(start, end);
-            const snowfall = weatherData.hourly.snowfall ? weatherData.hourly.snowfall.slice(start, end) : new Array(24).fill(0);
-
             // MIN/MAX affichés dans le bandeau : tiennent compte de l'ajustement micro-climat lissé
             // (fond de vallée / îlot de chaleur) quand il est actif ce jour-là, pas seulement des
-            // valeurs brutes du modèle.
-            const dayHourOffsets = Array.from({ length: temps.length }, (_, h) => h);
-            const adjustedTemps = applyMicroClimateToTemps(temps, dayHourOffsets, dayIdx);
-            const minT = Math.round(Math.min(...adjustedTemps));
-            const maxT = Math.round(Math.max(...adjustedTemps));
+            // valeurs brutes du modèle. Tmin = minimum 00:00-12:00 du jour calendaire (v152) ;
+            // Tmax sur toute la journée. Cumuls pluie/neige sur les heures du jour calendaire.
+            const dInfoHero = dayAdjustedTempsForDay(dayIdx);
+            const adjustedTemps = dInfoHero.adjusted;
+            const minT = (dInfoHero.min === null) ? '--' : Math.round(dInfoHero.min);
+            const maxT = (dInfoHero.max === null) ? '--' : Math.round(dInfoHero.max);
+            const rain = (weatherData.hourly.rain || weatherData.hourly.precipitation || []).filter((_, i) => dInfoHero.indices.includes(i));
+            const snowfall = (weatherData.hourly.snowfall || []).filter((_, i) => dInfoHero.indices.includes(i));
             const sumR = rain.reduce((a, b) => a + (b || 0), 0).toFixed(1);
             const sumS = snowfall.reduce((a, b) => a + (b || 0), 0).toFixed(1);
 
@@ -16024,16 +16216,18 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
             // reste fraîche dans l'ensemble, donc c'est le matin (8h) qui est le plus "remarquable"
             // pour savoir comment s'habiller en sortant ; à 20°C de moyenne ou plus, c'est la chaleur
             // de l'après-midi (15h) qui compte le plus.
-            const morningTemp = Math.round(adjustedTemps[8] ?? adjustedTemps[0]);
-            const afternoonTemp = Math.round(adjustedTemps[15] ?? adjustedTemps[adjustedTemps.length - 1]);
+            const morningTemp = Math.round(valueAtHour(adjustedTemps, dInfoHero.hourOffsets, 8) ?? adjustedTemps[0]);
+            const afternoonTemp = Math.round(valueAtHour(adjustedTemps, dInfoHero.hourOffsets, 15) ?? adjustedTemps[adjustedTemps.length - 1]);
             // Seuil des 20°C calculé sur la MOYENNE du jour (sur demande, 07/09/2026) — plus
             // représentatif de la journée dans son ensemble que le seul maximum, qui peut dépasser
             // 20°C sur une seule heure d'après-midi sans que la journée soit vraiment "chaude".
             const avgTemp = adjustedTemps.reduce((a, b) => a + b, 0) / adjustedTemps.length;
             const outfitTemp = (avgTemp < 20) ? morningTemp : afternoonTemp;
 
-            document.getElementById('day-tmin').innerText = `${minT}°C`;
-            document.getElementById('day-tmax').innerText = `${maxT}°C`;
+            const dayTminEl = document.getElementById('day-tmin');
+            dayTminEl.innerText = (minT === '--') ? '--' : `${minT}°C`;
+            dayTminEl.title = (dInfoHero.minHour === null) ? 'Minimum du jour (00:00-12:00)' : `Minimum du jour, 00:00-12:00, à ${dInfoHero.minHour}h`;
+            document.getElementById('day-tmax').innerText = (maxT === '--') ? '--' : `${maxT}°C`;
             document.getElementById('day-precip-sum').innerText = `${sumR}mm`;
 
             // Indice UV maximal prévu aujourd'hui (échelle officielle OMS : 0-2 Faible, 3-5 Modéré,
@@ -20524,39 +20718,62 @@ async function loadInversionLevels(lat, lon){
             // celui qui le précède, y compris pour "Aujourd'hui" qui n'a pas de veille disponible).
             const dayMetrics = [];
             for (let day = 0; day < 16; day++) {
-                const start = day * 24;
-                if (!weatherData.hourly.time[start]) break;
-                const d = new Date(weatherData.hourly.time[start].split('T')[0]);
+                // v152 : regroupement par date calendaire (dayHourIndices), pas par tranche de 24 h,
+                // pour rester juste un jour de changement d'heure (23/25 h). Tmin = minimum
+                // 00:00-12:00 (dayAdjustedTempsForDay), Tmax sur toute la journée.
+                const dayIdxs = dayHourIndices(day);
+                if (!dayIdxs.length) break;
+                const dateStrCal = (weatherData.hourly.time[dayIdxs[0]] || '').split('T')[0];
+                const d = new Date(dateStrCal);
                 const dayOfWeek = d.getDay();
                 const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
                 const dayStr = day === 0 ? "Aujourd'hui" : d.toLocaleDateString('fr-FR', { weekday: 'short' });
                 const dateNum = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-
-                const condMatin = wmoCond(weatherData.hourly.weather_code[start + 9]);
-                const condApres = wmoCond(weatherData.hourly.weather_code[start + 15]);
-                const temps = weatherData.hourly.temperature_2m.slice(start, start + 24);
+                const hourAt = (i) => hourOfTimeStr(weatherData.hourly.time[i]);
+                const codeAtHour = (h) => {
+                    const hit = dayIdxs.find(i => hourAt(i) === h);
+                    return (hit !== undefined && weatherData.hourly.weather_code) ? weatherData.hourly.weather_code[hit] : undefined;
+                };
+                const condMatin = wmoCond(codeAtHour(9));
+                const condApres = wmoCond(codeAtHour(15));
                 // Corrigé le 05/09/2026 : chaque jour du tableau applique désormais SON PROPRE
                 // ajustement micro-climat (favorabilité météo ce jour-là), et non plus uniquement
                 // celui du jour analysé au moment de l'appel réseau — voir
                 // computeMicroClimateDayEffects() / getMicroClimateAdjustmentsForDay(). Les signaux
                 // structurels (relief, bâti, cours d'eau) restent, eux, les mêmes pour tout le lieu ;
                 // seule leur favorabilité varie jour par jour, sans nouvel appel réseau.
-                const dayHourOffsets = Array.from({ length: temps.length }, (_, h) => h);
-                const adjustedDayTemps = applyMicroClimateToTemps(temps, dayHourOffsets, day);
-                const minT = Math.round(Math.min(...adjustedDayTemps));
-                const maxT = Math.round(Math.max(...adjustedDayTemps));
-                const rain = weatherData.hourly.rain ? weatherData.hourly.rain.slice(start, start + 24).reduce((a,b)=>a+(b||0),0) : 0;
-                const windAvg = Math.round(weatherData.hourly.wind_speed_10m.slice(start, start + 24).reduce((a,b)=>a+b,0)/24);
-                const gustsDay = (weatherData.hourly.wind_gusts_10m || []).slice(start, start + 24).filter(v => typeof v === 'number');
+                const dInfo16 = dayAdjustedTempsForDay(day);
+                const minT = (dInfo16.min === null) ? null : Math.round(dInfo16.min);
+                const maxT = (dInfo16.max === null) ? null : Math.round(dInfo16.max);
+                const minHour = dInfo16.minHour;
+                // Pluie LIQUIDE (hourly.rain, mm) — jamais precipitation_sum ici : precipitation
+                // inclut l'équivalent en eau de la neige et fausserait la ligne « pluie ». Repli
+                // sur precipitation uniquement si rain est totalement absent de la réponse.
+                const rainArr = weatherData.hourly.rain || weatherData.hourly.precipitation;
+                const rain = rainArr ? dayIdxs.reduce((a, i) => a + (rainArr[i] || 0), 0) : 0;
+                const windVals = dayIdxs.map(i => weatherData.hourly.wind_speed_10m ? weatherData.hourly.wind_speed_10m[i] : undefined).filter(v => typeof v === 'number');
+                const windAvg = windVals.length ? Math.round(windVals.reduce((a, b) => a + b, 0) / windVals.length) : null;
+                const gustsDay = (weatherData.hourly.wind_gusts_10m || []).filter((_, i) => dayIdxs.includes(i)).filter(v => typeof v === 'number');
                 const gustMax = gustsDay.length ? Math.round(Math.max(...gustsDay)) : null;
-                const snowSum = sumSnowInRange(start, start + 24);
-                const stormMatin = detectStormInRange(start + 6, start + 13);
-                const stormApres = detectStormInRange(start + 13, start + 20);
-                const snowMatin = sumSnowInRange(start + 6, start + 13) > 0.1;
-                const snowApres = sumSnowInRange(start + 13, start + 20) > 0.1;
+                const snowSum = dayIdxs.reduce((a, i) => a + ((weatherData.hourly.snowfall && weatherData.hourly.snowfall[i]) || 0), 0);
+                const snowInHours = (h0, h1) => dayIdxs.filter(i => hourAt(i) >= h0 && hourAt(i) < h1).reduce((a, i) => a + ((weatherData.hourly.snowfall && weatherData.hourly.snowfall[i]) || 0), 0);
+                const stormInHours = (h0, h1) => {
+                    const stormCodes = [95, 96, 99];
+                    return dayIdxs.some(i => {
+                        const hh = hourAt(i);
+                        if (hh < h0 || hh >= h1) return false;
+                        const code = weatherData.hourly.weather_code ? weatherData.hourly.weather_code[i] : null;
+                        const prob = weatherData.hourly.precipitation_probability ? weatherData.hourly.precipitation_probability[i] : null;
+                        return stormCodes.includes(code) && (typeof prob !== 'number' || prob >= REMARK_STORM_PROB_MIN);
+                    });
+                };
+                const stormMatin = stormInHours(6, 13);
+                const stormApres = stormInHours(13, 20);
+                const snowMatin = snowInHours(6, 13) > 0.1;
+                const snowApres = snowInHours(13, 20) > 0.1;
                 const conf = calculateOpenMeteoConfidence(day);
 
-                dayMetrics.push({ day, isWeekend, dayStr, dateNum, condMatin, condApres, minT, maxT, rain, windAvg, gustMax, snowSum, stormMatin, stormApres, snowMatin, snowApres, conf });
+                dayMetrics.push({ day, isWeekend, dayStr, dateNum, condMatin, condApres, minT, maxT, minHour, rain, windAvg, gustMax, snowSum, stormMatin, stormApres, snowMatin, snowApres, conf });
             }
 
             // Passe 2 : construit le tableau, en comparant chaque jour à son prédécesseur pour
@@ -20566,8 +20783,8 @@ async function loadInversionLevels(lat, lon){
             dayMetrics.forEach((m, idx) => {
                 const prev = idx > 0 ? dayMetrics[idx - 1] : null;
 
-                const isHot = m.maxT >= REMARK_HOT_ABS_C || (prev && (m.maxT - prev.maxT) >= REMARK_HOT_JUMP_C);
-                const isCold = m.minT <= REMARK_COLD_ABS_C || (prev && (m.minT - prev.minT) <= -REMARK_COLD_JUMP_C);
+                const isHot = (m.maxT !== null && m.maxT >= REMARK_HOT_ABS_C) || (prev && prev.maxT !== null && m.maxT !== null && (m.maxT - prev.maxT) >= REMARK_HOT_JUMP_C);
+                const isCold = (m.minT !== null && m.minT <= REMARK_COLD_ABS_C) || (prev && prev.minT !== null && m.minT !== null && (m.minT - prev.minT) <= -REMARK_COLD_JUMP_C);
                 let minMaxClass = '';
                 if (isHot) minMaxClass = 'cell-remarkable-hot';
                 else if (isCold) minMaxClass = 'cell-remarkable-cold';
@@ -20610,9 +20827,9 @@ async function loadInversionLevels(lat, lon){
                         <td class="day-cell">${m.dayStr} <span>${m.dateNum}</span></td>
                         <td class="${matinClass}"><div class="table-cond">${wxPictoHTML(m.condMatin.icon, 'table-cond-picto')} <span>${m.condMatin.label}</span></div></td>
                         <td class="${apresClass}"><div class="table-cond">${wxPictoHTML(m.condApres.icon, 'table-cond-picto')} <span>${m.condApres.label}</span></div></td>
-                        <td class="${minMaxClass}"><strong>${m.minT}°/${m.maxT}°</strong></td>
-                        <td class="${rainClass}"><span>${m.rain.toFixed(1)}mm</span></td>
-                        <td class="${windClass}">${m.windAvg} km/h${gustLabel}</td>
+                        <td class="${minMaxClass}"${m.minHour === null || m.minHour === undefined ? '' : ` title="Minimum 00:00-12:00, à ${m.minHour}h"`}><strong>${m.minT === null ? '—' : m.minT + '°'}/${m.maxT === null ? '—' : m.maxT + '°'}</strong></td>
+                        <td class="${rainClass} precip-cell" title="${m.rain > 0.05 ? 'Pluie ' + m.rain.toFixed(1).replace('.', ',') + ' mm' : ''}${m.snowSum > 0.05 ? (m.rain > 0.05 ? ' · ' : '') + 'Neige ' + m.snowSum.toFixed(1).replace('.', ',') + ' cm' : ''}">${formatPrecipCell(m.rain, m.snowSum)}</td>
+                        <td class="${windClass}">${m.windAvg === null ? '--' : m.windAvg + ' km/h'}${gustLabel}</td>
                         <td style="text-align: center;"><div class="confidence-dots">${dots}</div></td>
                     </tr>
                 `;
@@ -21215,7 +21432,9 @@ async function loadInversionLevels(lat, lon){
                 return {
                     day: (tds[0].innerText || '').replace(/\s+/g, ' ').trim(),
                     mm: (tds[3].innerText || '').replace(/\s+/g, '').trim(),
-                    rain: (tds[4].innerText || '').replace(/\s+/g, '').trim()
+                    // v152 : la cellule Précip. peut tenir sur deux lignes (pluie + neige) :
+                    // on les joint par « + » au lieu de les coller (« 2,0mm1,5cm »).
+                    rain: (tds[4].innerText || '').split(/\n/).map(s => s.trim()).filter(Boolean).join(' + ')
                 };
             }).filter(Boolean);
             if (!days.length) return;
