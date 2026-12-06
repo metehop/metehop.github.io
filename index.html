@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="EAFjvrSYgq6wOXpa9cbtcRGDX1La8S88rQWGyPojKcA">
     <title>Metehop</title>
-    <!-- v152 - Précip. 16j pluie mm / neige cm + Microclimat V2.13 (27/11/2026, amorti) + Tmin du jour = minimum 00:00-12:00 (groupé par date calendaire, robuste DST) + corrections globales -->
+    <!-- v153 - Précip. 16j pluie mm / neige cm + Microclimat V2.13 (27/11/2026, amorti) + Tmin du jour = minimum 00:00-12:00 (groupé par date calendaire, robuste DST) + corrections globales + v153 (06/12/2026) cohérence picto pluie/neige vs cumul 0,0mm -->
     <meta name="description" content="Metehop : prévisions météo précises pour Grenoble et le Grésivaudan, détection d'inversions thermiques, neige et stations de ski, qualité de l'eau des rivières, nuits d'observation astronomique et bilan hydrique jardin. Données Open-Meteo, Hub'Eau, Pioupiou/OpenWindMap.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://metehop.github.io/">
@@ -3631,8 +3631,7 @@
             <div class="chart-header">
                 <div>
                     <div class="card-sage-title">Température heure par heure & précipitations</div>
-                    <div class="card-sage-sub" id="chart-sub-text">Évolution thermique, histogramme de pluie (mm) et neige (cm)</div>
-                </div>
+                                    </div>
                 <div style="font-size: 0.8rem; font-weight: 700; color: var(--accent-orange);" id="chart-max-label">--°</div>
             </div>
 
@@ -4775,17 +4774,6 @@
                         <div class="snow-quality-desc" id="snow-quality-desc">--</div>
                     </div>
                 </div>
-
-                <div class="snow-avalanche-note">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>Risque d'avalanche : le Bulletin officiel Météo-France (BERA) nécessite une clé API non disponible ici. <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">Consulter le bulletin officiel →</a></span>
-                </div>
-
-                <div class="snow-avalanche-note">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span>Pour un bulletin d'enneigement dédié à cette station (état des pistes/remontées) : <a href="https://www.skiinfo.fr" target="_blank" rel="noopener">Skiinfo.fr</a> ou <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">Météo-France Ski et Neige</a> — leurs API temps réel nécessitent une clé/un compte, non disponible ici (le réseau Nivo-météo de Météo-France en accès libre a été fermé).</span>
-                </div>
-
                 <div class="card-sage-sub" style="margin-top: 8px;">Neige au sol et chutes de neige : estimation du modèle météorologique à l'emplacement de la station, pas une mesure physique sur site.</div>
             </div>
         </div>
@@ -4873,7 +4861,7 @@
                         <i class="fa-solid fa-earth-europe" style="color: var(--accent-blue); margin-right: 6px;"></i>
                         Prévisions saisonnières Open-Meteo · 6 prochains mois
                     </div>
-                    <div class="card-sage-sub" id="seasonal-api-note">Via l'API dédiée <a href="https://open-meteo.com/en/docs/seasonal-forecast-api" target="_blank" rel="noopener" style="color:var(--accent-blue);">Seasonal Forecast</a> (ECMWF SEAS5, 51 membres) — chargement en cours...</div>
+                    <div class="card-sage-sub" id="seasonal-api-note">chargement en cours...</div>
                 </div>
             </div>
             <div class="astro-legend" style="margin-bottom: 6px;">
@@ -4885,21 +4873,12 @@
                 <span class="astro-legend-item"><span class="legend-dot" style="background:#ca8a04;"></span> Déficit pluviométrique</span>
             </div>
             <div class="card-sage-sub" style="font-size:0.65rem; margin-bottom:4px;">
-                Les deux graphiques sont des <strong>écarts par rapport à la normale</strong> (climatologie du modèle), centrés sur zéro : au-dessus de la ligne 0 = plus chaud/plus humide que la normale, en dessous = plus froid/plus sec. Ce ne sont pas des valeurs absolues.
             </div>
             <div class="chart-container" id="seasonal-api-chart-container">
                 <canvas id="seasonalApiChart"></canvas>
             </div>
-            <div class="card-sage-sub" style="margin-top:8px; font-size:0.65rem;">
-                Anomalies calculées par ECMWF lui-même (écart à la climatologie du modèle, ~20-30 ans de simulations rétrospectives), pas par l'application. Modèle non corrigé des biais locaux : à interpréter comme une tendance de zone plutôt qu'une valeur exacte pour le lieu précis.
-            </div>
+            <div class="card-sage-sub" style="margin-top:8px; font-size:0.65rem;"></div>
         </div>
-
-        <!-- TENDANCES SAISONNIÈRES — chargement automatique à l'ouverture de l'onglet Général (voir
-             setGroup), même principe que le Jardinage/Bilan hydrique ci-dessus : un seul appel
-             archive, mis en cache, ne justifie plus un bouton "Charger les données" dédié. Le
-             tableau "Détail par quinzaine" (onglet Eau/Nature) partage ce même appel mais reste
-             gaté par bouton, voir resetSeasonalTrendsTableGate(). -->
         <div class="chart-card" data-groups="general" data-level="expert">
             <div class="chart-header">
                 <div>
@@ -6413,6 +6392,38 @@
             96: { icon: 'fa-cloud-bolt', label: 'Orage grêle' },
             99: { icon: 'fa-cloud-bolt', label: 'Orage grêle' }
         };
+        // v153 (06/12/2026) - Cohérence picto / cumul : un picto pluie ou neige ne doit plus
+        // s'afficher quand le cumul affiché est 0,0mm. Seuil UNIQUE partagé avec
+        // formatPrecipCell() : en dessous, la pluie / neige est considérée comme
+        // négligeable et le picto est rétrogradé. L'orage (95, 96, 99) est volontairement
+        // conservé : il signale aussi des éclairs, pas seulement des mm.
+        const PRECIP_DISPLAY_THRESHOLD = 0.05;
+        const isRainWmoCode = c => (c >= 51 && c <= 57) || (c >= 61 && c <= 67) || (c >= 80 && c <= 82);
+        const isSnowWmoCode = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+        // Code de repli quand un picto pluie / neige est annulé pour sécheresse : le code
+        // non-pluie / non-neige le plus fréquent dans la même fenêtre, sinon Couvert (3).
+        // On ne retombe JAMAIS sur Ensoleillé (0) inventé : si le modèle voyait de la
+        // pluie / neige, le ciel n'était pas dégagé.
+        function fallbackNonPrecipCode(windowCodes) {
+            const candidates = (windowCodes || []).filter(c => typeof c === 'number' && isFinite(c)).map(c => Math.round(c)).filter(c => !isRainWmoCode(c) && !isSnowWmoCode(c));
+            if (!candidates.length) return 3;
+            const counts = {};
+            candidates.forEach(c => { counts[c] = (counts[c] || 0) + 1; });
+            return +Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+        }
+        // Corrige un code instantané (ex. 9h / 15h du tableau) : si c'est un code pluie
+        // alors que le total pluie de la demi-journée est <= seuil, ou un code neige
+        // alors que le total neige de la demi-journée est <= seuil, on le rétrograde.
+        // rainTotal / snowTotal doivent être calculés sur LA MEME fenêtre que windowCodes.
+        function coherentSnapshotCode(code, windowCodes, rainTotal, snowTotal) {
+            if (typeof code !== 'number' || !isFinite(code)) return code;
+            const c = Math.round(code);
+            const hasRain = typeof rainTotal === 'number' && isFinite(rainTotal) && rainTotal > PRECIP_DISPLAY_THRESHOLD;
+            const hasSnow = typeof snowTotal === 'number' && isFinite(snowTotal) && snowTotal > PRECIP_DISPLAY_THRESHOLD;
+            if (isRainWmoCode(c) && !hasRain) return fallbackNonPrecipCode(windowCodes);
+            if (isSnowWmoCode(c) && !hasSnow) return fallbackNonPrecipCode(windowCodes);
+            return c;
+        }
         // Recherche d'une condition WMO ; code inconnu/absent => nuage neutre, jamais soleil.
         function wmoCond(code) {
             const c = (typeof code === 'number' && isFinite(code)) ? Math.round(code) : null;
@@ -6436,10 +6447,30 @@
 
         // Variante de wmoDayCode() sur une liste de codes déjà filtrée par jour calendaire
         // (v152, DST) : même règle (phénomène le plus sévère ≥ 2 h, orage ≥ 1 h).
-        function wmoDayCodeFromCodes(codesIn) {
+        // v153 : 2e paramètre optionnel quantities = { rain, snow } = totaux pluie (mm)
+        // et neige (cm) sur LA MEME fenêtre que codesIn. Sans quantities, comportement
+        // inchangé (compatibilité). Avec quantities, les codes pluie dont le total pluie
+        // est <= seuil et les codes neige dont le total neige est <= seuil sont retirés
+        // AVANT le choix du phénomène le plus sévère, pour ne plus afficher Pluie /
+        // Neige quand le cumul affiché est 0,0mm. Si tout est filtré (que du sec),
+        // on retombe sur Couvert (3), jamais sur Ensoleillé inventé.
+        function wmoDayCodeFromCodes(codesIn, quantities) {
             const rank = c => c >= 95 ? 8 : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 7 : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? 6 : (c >= 51 && c <= 57) ? 5 : (c === 45 || c === 48) ? 4 : c;
-            const codes = (codesIn || []).filter(c => typeof c === 'number' && isFinite(c)).map(c => Math.round(c));
-            if (!codes.length) return null;
+            const codesRaw = (codesIn || []).filter(c => typeof c === 'number' && isFinite(c)).map(c => Math.round(c));
+            if (!codesRaw.length) return null;
+            let codes = codesRaw;
+            if (quantities && (typeof quantities.rain === 'number' || typeof quantities.snow === 'number')) {
+                // Quantité absente (null / undefined) = inconnue = on ne filtre pas ce type.
+                const hasRain = (quantities.rain == null) || quantities.rain > PRECIP_DISPLAY_THRESHOLD;
+                const hasSnow = (quantities.snow == null) || quantities.snow > PRECIP_DISPLAY_THRESHOLD;
+                const filtered = codesRaw.filter(c => {
+                    if (isRainWmoCode(c) && !hasRain) return false;
+                    if (isSnowWmoCode(c) && !hasSnow) return false;
+                    return true;
+                });
+                if (filtered.length) codes = filtered;
+                else return 3;
+            }
             const mode = list => { const m = {}; list.forEach(c => m[c] = (m[c] || 0) + 1); return +Object.keys(m).sort((a, b) => m[b] - m[a])[0]; };
             for (let r = 8; r >= 4; r--) {
                 const hits = codes.filter(c => rank(c) === r);
@@ -15920,10 +15951,12 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
         // phénomènes le même jour = deux lignes distinctes. Seuil 0,05 : en dessous, l'arrondi
         // à 0,1 donnerait « 0,0 » et masquerait la lecture. Sans précipitation : « 0,0mm »
         // comme avant. Échappe les valeurs : ce sont des nombres, jamais du HTML externe.
+        // v153 : seuil partagé avec les pictos (PRECIP_DISPLAY_THRESHOLD), pour que
+        // picto et cumul utilisent la même définition de « négligeable ».
         function formatPrecipCell(rainMm, snowCm) {
             const rain = (typeof rainMm === 'number' && isFinite(rainMm)) ? rainMm : 0;
             const snow = (typeof snowCm === 'number' && isFinite(snowCm)) ? snowCm : 0;
-            const hasRain = rain > 0.05, hasSnow = snow > 0.05;
+            const hasRain = rain > PRECIP_DISPLAY_THRESHOLD, hasSnow = snow > PRECIP_DISPLAY_THRESHOLD;
             if (!hasRain && !hasSnow) return '<span class="precip-line precip-rain">0,0mm</span>';
             let out = '';
             if (hasRain) out += `<span class="precip-line precip-rain">${rain.toFixed(1).replace('.', ',')}mm</span>`;
@@ -16313,8 +16346,15 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
                 const maxT = (dInfoCarousel.max === null) ? '--' : Math.round(dInfoCarousel.max);
                 const minT = (dInfoCarousel.min === null) ? '--' : Math.round(dInfoCarousel.min);
                 const minHourAttr = (dInfoCarousel.minHour === null) ? '' : ` title="Minimum 00:00-12:00, à ${dInfoCarousel.minHour}h"`;
-                const dayCodesCarousel = dInfoCarousel.indices.filter(i => { const hh = hourOfTimeStr(weatherData.hourly.time[i]); return hh >= 6 && hh <= 20; }).map(i => weatherData.hourly.weather_code[i]);
-                const cond = wmoCond(wmoDayCodeFromCodes(dayCodesCarousel));
+                // v153 : totaux pluie / neige sur LA MEME fenêtre 6-20h que les codes, pour
+                // que le picto ne dise plus Pluie / Neige quand le cumul de cette fenêtre
+                // est négligeable. Même repli rain -> precipitation que le tableau 16j.
+                const dayIndicesCarousel = dInfoCarousel.indices.filter(i => { const hh = hourOfTimeStr(weatherData.hourly.time[i]); return hh >= 6 && hh <= 20; });
+                const dayCodesCarousel = dayIndicesCarousel.map(i => weatherData.hourly.weather_code[i]);
+                const rainArrCarousel = weatherData.hourly.rain || weatherData.hourly.precipitation;
+                const rainCarousel = rainArrCarousel ? dayIndicesCarousel.reduce((a, i) => a + (rainArrCarousel[i] || 0), 0) : 0;
+                const snowCarousel = dayIndicesCarousel.reduce((a, i) => a + ((weatherData.hourly.snowfall && weatherData.hourly.snowfall[i]) || 0), 0);
+                const cond = wmoCond(wmoDayCodeFromCodes(dayCodesCarousel, { rain: rainCarousel, snow: snowCarousel }));
 
                 const tab = document.createElement('div');
                 // Corrigé le 06/09/2026 : reconstruire ce carrousel après coup (nouvel ajustement
@@ -21551,7 +21591,7 @@ async function loadInversionLevels(lat, lon){
                 }
                 ensembleConfidenceByDay = result;
                 const noteEl = document.getElementById('confidence-source-note');
-                if (noteEl) noteEl.innerText = "Matin, après-midi, précipitations, vent et indice de confiance — calculé à partir de l'écart réel entre 31 membres d'ensemble (modèle GFS, méthode utilisée par les services météo professionnels). Les cases entourées d'un contour coloré signalent un seuil de vigilance possible ou un changement brusque par rapport à la veille.";
+                if (noteEl) noteEl.innerText = " indice de confiance calculé à partir de l'écart réel entre 31 modèle - Les cases entourées d'un contour coloré signalent un seuil de vigilance possible ou un changement brusque par rapport à la veille.";
                 render16DayTable();
                 setTimeout(()=>{ try{ renderCloudProfileChart(); }catch(e){ console.error(e); } }, 500); // re-rendu avec les vraies valeurs une fois chargées
             } catch (e) {
@@ -21638,8 +21678,27 @@ async function loadInversionLevels(lat, lon){
                     const hit = dayIdxs.find(i => hourAt(i) === h);
                     return (hit !== undefined && weatherData.hourly.weather_code) ? weatherData.hourly.weather_code[hit] : undefined;
                 };
-                const condMatin = wmoCond(codeAtHour(9));
-                const condApres = wmoCond(codeAtHour(15));
+                // v153 : on calcule les quantités AVANT les pictos matin / après-midi, pour
+                // pouvoir les corriger. Pluie LIQUIDE (hourly.rain, mm) — jamais
+                // precipitation_sum ici : precipitation inclut l'équivalent en eau de la
+                // neige et fausserait la ligne « pluie ». Repli sur precipitation
+                // uniquement si rain est totalement absent de la réponse.
+                const rainArr = weatherData.hourly.rain || weatherData.hourly.precipitation;
+                const rainInHours = (h0, h1) => dayIdxs.filter(i => hourAt(i) >= h0 && hourAt(i) < h1).reduce((a, i) => a + ((rainArr && rainArr[i]) || 0), 0);
+                const snowInHours = (h0, h1) => dayIdxs.filter(i => hourAt(i) >= h0 && hourAt(i) < h1).reduce((a, i) => a + ((weatherData.hourly.snowfall && weatherData.hourly.snowfall[i]) || 0), 0);
+                const rain = rainArr ? dayIdxs.reduce((a, i) => a + (rainArr[i] || 0), 0) : 0;
+                const snowSum = dayIdxs.reduce((a, i) => a + ((weatherData.hourly.snowfall && weatherData.hourly.snowfall[i]) || 0), 0);
+                // Demi-journées alignées sur stormInHours / snowMatin / snowApres (6-13h, 13-20h).
+                const rainMatin = rainInHours(6, 13), rainApres = rainInHours(13, 20);
+                const snowMatinTotal = snowInHours(6, 13), snowApresTotal = snowInHours(13, 20);
+                const codesMatinWindow = dayIdxs.filter(i => hourAt(i) >= 6 && hourAt(i) < 13).map(i => weatherData.hourly.weather_code ? weatherData.hourly.weather_code[i] : undefined).filter(c => typeof c === 'number');
+                const codesApresWindow = dayIdxs.filter(i => hourAt(i) >= 13 && hourAt(i) < 20).map(i => weatherData.hourly.weather_code ? weatherData.hourly.weather_code[i] : undefined).filter(c => typeof c === 'number');
+                // v153 : un picto Matin Pluie avec un matin sec (<= seuil) ou Neige avec un
+                // matin sans neige est rétrogradé vers le code non-précip. le plus fréquent
+                // du matin, sinon Couvert. Idem l'après-midi. Sans ça, le tableau affichait
+                // Pluie / Neige à 9h / 15h alors que la colonne Précip. du même jour disait 0,0mm.
+                const condMatin = wmoCond(coherentSnapshotCode(codeAtHour(9), codesMatinWindow, rainMatin, snowMatinTotal));
+                const condApres = wmoCond(coherentSnapshotCode(codeAtHour(15), codesApresWindow, rainApres, snowApresTotal));
                 // Corrigé le 05/09/2026 : chaque jour du tableau applique désormais SON PROPRE
                 // ajustement micro-climat (favorabilité météo ce jour-là), et non plus uniquement
                 // celui du jour analysé au moment de l'appel réseau — voir
@@ -21650,17 +21709,12 @@ async function loadInversionLevels(lat, lon){
                 const minT = (dInfo16.min === null) ? null : Math.round(dInfo16.min);
                 const maxT = (dInfo16.max === null) ? null : Math.round(dInfo16.max);
                 const minHour = dInfo16.minHour;
-                // Pluie LIQUIDE (hourly.rain, mm) — jamais precipitation_sum ici : precipitation
-                // inclut l'équivalent en eau de la neige et fausserait la ligne « pluie ». Repli
-                // sur precipitation uniquement si rain est totalement absent de la réponse.
-                const rainArr = weatherData.hourly.rain || weatherData.hourly.precipitation;
-                const rain = rainArr ? dayIdxs.reduce((a, i) => a + (rainArr[i] || 0), 0) : 0;
+                // (v153) rainArr / rain déjà calculés plus haut, avant les pictos.
                 const windVals = dayIdxs.map(i => weatherData.hourly.wind_speed_10m ? weatherData.hourly.wind_speed_10m[i] : undefined).filter(v => typeof v === 'number');
                 const windAvg = windVals.length ? Math.round(windVals.reduce((a, b) => a + b, 0) / windVals.length) : null;
                 const gustsDay = (weatherData.hourly.wind_gusts_10m || []).filter((_, i) => dayIdxs.includes(i)).filter(v => typeof v === 'number');
                 const gustMax = gustsDay.length ? Math.round(Math.max(...gustsDay)) : null;
-                const snowSum = dayIdxs.reduce((a, i) => a + ((weatherData.hourly.snowfall && weatherData.hourly.snowfall[i]) || 0), 0);
-                const snowInHours = (h0, h1) => dayIdxs.filter(i => hourAt(i) >= h0 && hourAt(i) < h1).reduce((a, i) => a + ((weatherData.hourly.snowfall && weatherData.hourly.snowfall[i]) || 0), 0);
+                // (v153) snowSum / snowInHours déjà calculés plus haut, avant les pictos.
                 const stormInHours = (h0, h1) => {
                     const stormCodes = [95, 96, 99];
                     return dayIdxs.some(i => {
@@ -21732,7 +21786,7 @@ async function loadInversionLevels(lat, lon){
                         <td class="${matinClass}"><div class="table-cond">${wxPictoHTML(m.condMatin.icon, 'table-cond-picto')} <span>${m.condMatin.label}</span></div></td>
                         <td class="${apresClass}"><div class="table-cond">${wxPictoHTML(m.condApres.icon, 'table-cond-picto')} <span>${m.condApres.label}</span></div></td>
                         <td class="${minMaxClass}"${m.minHour === null || m.minHour === undefined ? '' : ` title="Minimum 00:00-12:00, à ${m.minHour}h"`}><strong>${m.minT === null ? '—' : m.minT + '°'}/${m.maxT === null ? '—' : m.maxT + '°'}</strong></td>
-                        <td class="${rainClass} precip-cell" title="${m.rain > 0.05 ? 'Pluie ' + m.rain.toFixed(1).replace('.', ',') + ' mm' : ''}${m.snowSum > 0.05 ? (m.rain > 0.05 ? ' · ' : '') + 'Neige ' + m.snowSum.toFixed(1).replace('.', ',') + ' cm' : ''}">${formatPrecipCell(m.rain, m.snowSum)}</td>
+                        <td class="${rainClass} precip-cell" title="${m.rain > PRECIP_DISPLAY_THRESHOLD ? 'Pluie ' + m.rain.toFixed(1).replace('.', ',') + ' mm' : ''}${m.snowSum > PRECIP_DISPLAY_THRESHOLD ? (m.rain > PRECIP_DISPLAY_THRESHOLD ? ' · ' : '') + 'Neige ' + m.snowSum.toFixed(1).replace('.', ',') + ' cm' : ''}">${formatPrecipCell(m.rain, m.snowSum)}</td>
                         <td class="${windClass}">${m.windAvg === null ? '--' : m.windAvg + ' km/h'}${gustLabel}</td>
                         <td style="text-align: center;"><div class="confidence-dots">${dots}</div></td>
                     </tr>
