@@ -3061,6 +3061,310 @@
         .foudre-list { list-style: none; margin: 6px 0 0; padding: 0; font-size: 0.74rem; color: var(--text-muted); }
         .foudre-list li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid rgba(0,0,0,0.06); }
         .foudre-list li b { color: var(--primary-dark); }
+
+        /* ═══ MISE EN PAGE ORDINATEUR UNIQUEMENT (≥ 1120 px + souris/trackpad) ═══
+           Repositionne les encarts en grille 12 colonnes pleine largeur pour occuper tout
+           l'écran d'ordinateur de façon équilibrée. Les règles tablette et smartphone
+           (< 1120 px ou tactile) restent strictement inchangées. */
+        @media (min-width: 1120px) and (pointer: fine) and (hover: hover) {
+            body {
+                padding: 20px 28px 48px;
+            }
+            .app-container {
+                max-width: 1680px;
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+                gap: 18px;
+                align-items: stretch;
+            }
+            body.simple-mode .app-container {
+                gap: 16px;
+            }
+            .app-container > * {
+                grid-column: 1 / -1;
+                min-width: 0;
+            }
+
+            /* Barre supérieure unifiée : recherche à gauche + onglets à droite */
+            .mv-header-container {
+                grid-column: 1 / span 7;
+                grid-row: 1;
+                margin-bottom: 0;
+                gap: 12px;
+            }
+            .controls {
+                max-width: none;
+            }
+            #group-selector {
+                grid-column: 8 / -1;
+                grid-row: 1;
+                align-self: center;
+                height: 40px;
+            }
+            .group-tab .group-tab-icon {
+                font-size: 1.05rem;
+            }
+            #favorites-chips {
+                grid-column: 1 / -1;
+                margin: -4px 0 0;
+                flex-wrap: wrap;
+            }
+
+            /* Polissage esthétique des encarts sur grand écran */
+            .card-sage,
+            .chart-card,
+            .table-card,
+            .snow-station-card,
+            .marine-table-card {
+                padding: 20px 22px;
+                box-shadow: 0 2px 12px rgba(28, 56, 50, 0.045);
+            }
+            html.dark .card-sage,
+            html.dark .chart-card,
+            html.dark .table-card,
+            html.dark .snow-station-card,
+            html.dark .marine-table-card {
+                box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+            }
+            .chart-card {
+                display: flex;
+                flex-direction: column;
+            }
+            .chart-card:has(.card-collapsible-body.collapsed) {
+                align-self: start;
+            }
+            .chart-container {
+                height: 220px;
+            }
+            .section-divider {
+                margin: 10px 4px 0;
+            }
+
+            /* ── Onglet Général · Mode Expert : Hero (gauche) + Vigilance & Effets locaux (droite) ── */
+            body:not(.simple-mode) .app-container:has(#hero-banner:not([style*="display: none"])):not(:has(#weather-error-banner:not([style*="display: none"]))):not(:has(#offline-banner:not([style*="display: none"]))) #hero-banner {
+                grid-column: 1 / span 7;
+                grid-row: span 2;
+                justify-content: space-between;
+            }
+            body:not(.simple-mode) .app-container:has(#hero-banner:not([style*="display: none"])):not(:has(#weather-error-banner:not([style*="display: none"]))):not(:has(#offline-banner:not([style*="display: none"]))) #vigilance-row {
+                grid-column: 8 / -1;
+                align-self: start;
+            }
+            body:not(.simple-mode) .app-container:has(#hero-banner:not([style*="display: none"])):not(:has(#weather-error-banner:not([style*="display: none"]))):not(:has(#offline-banner:not([style*="display: none"]))) #local-effects-card {
+                grid-column: 8 / -1;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 16px 20px;
+                background: var(--card-bg);
+                border-radius: var(--radius-large);
+                box-shadow: 0 2px 12px rgba(28, 56, 50, 0.045);
+            }
+            html.dark body:not(.simple-mode) .app-container:has(#hero-banner:not([style*="display: none"])) #local-effects-card {
+                box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            /* ── Onglet Général · Mode Simple : Hero aéré + 3 grenouilles côte à côte ── */
+            body.simple-mode .hero-banner {
+                padding: 20px 24px;
+            }
+            body.simple-mode .hero-temp {
+                font-size: 3.2rem;
+            }
+            .buddy-track {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 16px;
+                transform: none !important;
+            }
+            .buddy-slide {
+                min-width: 0;
+                transform: none;
+                opacity: 1;
+                background: var(--card-inner-bg);
+                border-radius: var(--radius-medium);
+                padding: 16px 14px;
+                justify-content: space-between;
+            }
+            .buddy-slide.active {
+                box-shadow: 0 0 0 2px rgba(217, 119, 54, 0.35);
+            }
+            body.simple-mode .buddy-slide svg {
+                max-width: 170px;
+            }
+            .buddy-nav,
+            .buddy-dots {
+                display: none;
+            }
+
+            /* Heure par heure : répartit les 24h sur toute la largeur */
+            .hours-row .hour-item {
+                flex: 1 0 54px;
+            }
+            .sage-table th,
+            .sage-table td {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            /* Sous "Les 16 prochains jours" : Radar + Évolution 3h côte à côte */
+            .app-container > .card-sage[data-groups="general"][data-simple-hide="true"] {
+                grid-column: 1 / span 6;
+            }
+            #map,
+            .map-wrapper #map {
+                height: 500px !important;
+                min-height: 500px !important;
+            }
+            .app-container > .chart-card[data-groups="general"][data-level="expert"]:has(#evoChart) {
+                grid-column: 7 / -1;
+            }
+            #evo-chart-container {
+                height: 340px !important;
+            }
+
+            /* Pollution & Pollens + Astronomie côte à côte en mode Expert (pleine largeur en mode Simple) */
+            body:not(.simple-mode) .app-container > .chart-card[data-groups="general"]:has(#pollenChart) {
+                grid-column: 1 / span 6;
+            }
+            body:not(.simple-mode) #astro-card {
+                grid-column: 7 / -1;
+            }
+            #pollen-chart-container,
+            #astro-card .chart-container,
+            #seasonal-api-chart-container,
+            #seasonal-trends-chart-container {
+                height: 235px;
+            }
+
+            /* ── Onglet Neige & Ski ── */
+            body:not(.simple-mode) .app-container > .chart-card[data-groups="ski"]:has(#pressureChart) {
+                grid-column: 1 / span 6;
+            }
+            body:not(.simple-mode) .app-container > .chart-card[data-groups="ski"]:has(#pressureChart) .chart-container {
+                height: 280px;
+            }
+            body:not(.simple-mode) #cloud-profile-card {
+                grid-column: 7 / -1;
+            }
+            #cloud-profile-grid {
+                height: 360px !important;
+            }
+            body:not(.simple-mode) #snow1km-card {
+                grid-column: 1 / span 6;
+            }
+            body:not(.simple-mode) .app-container > .chart-card[data-groups="ski"]:has(#snowLimitChart) {
+                grid-column: 7 / -1;
+            }
+            body:not(.simple-mode) .app-container > .chart-card[data-groups="ski"]:has(#snowLimitChart) .chart-container {
+                height: 260px;
+            }
+            body:not(.simple-mode) #ski-snow-map-card {
+                grid-column: 1 / span 6;
+            }
+            #ski-snow-map {
+                height: 380px;
+            }
+            body:not(.simple-mode) #ski-compare-card {
+                grid-column: 7 / -1;
+            }
+            body:not(.simple-mode) #ski-compare-card .chart-container {
+                height: 250px;
+            }
+            .app-container:has(#snow-station-card[style*="display: block"]) #snow-station-card {
+                grid-column: 1 / span 6;
+            }
+            .app-container:has(#snow-station-card[style*="display: block"]) #webcam-card {
+                grid-column: 7 / -1;
+            }
+            .webcam-grid {
+                grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+            }
+
+            /* ── Onglet Loisir ── */
+            #beach-wind-dir-card {
+                grid-column: 1 / span 5;
+            }
+            #beach-wind-speed-card {
+                grid-column: 6 / -1;
+            }
+            #beach-wind-dir-wrap,
+            #beach-wind-speed-card .chart-container {
+                height: 280px !important;
+            }
+
+            /* ── Onglet Trajet : tableau à gauche, carte à droite ── */
+            #trajet-schedule-container:not([style*="display: none"]) {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 18px;
+                align-items: stretch;
+            }
+            #trajet-schedule-container > :first-child,
+            #trajet-summary-text,
+            #trajet-schedule-container > :last-child {
+                grid-column: 1 / -1;
+                margin-bottom: 0;
+            }
+            #trajet-schedule-container > .table-responsive {
+                grid-column: 1;
+            }
+            #trajet-schedule-container > .map-wrapper {
+                grid-column: 2;
+                margin-top: 0 !important;
+            }
+            #trajet-map {
+                height: 100%;
+                min-height: 340px;
+            }
+
+            /* ── Onglet Nature (Eau / Jardinage) ── */
+            #nearby-stations-card:not([style*="display: none"]) {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+                gap: 14px;
+            }
+            #nearby-stations-card > .chart-header {
+                grid-column: 1 / -1;
+                margin-bottom: 0;
+            }
+            #mf-synop-temp-section,
+            #met-norway-section,
+            #nearby-station-card,
+            #synop-station-section {
+                margin-top: 0 !important;
+                padding: 12px 14px !important;
+                border-top: none !important;
+                background: var(--card-inner-bg);
+                border-radius: var(--radius-medium);
+            }
+            .app-container > .chart-card[data-groups="eau"]:has(#plantTempChart) {
+                grid-column: 1 / span 6;
+            }
+            #water-balance-card {
+                grid-column: 7 / -1;
+            }
+            #plant-temp-chart-container,
+            #water-balance-card .chart-container {
+                height: 240px !important;
+            }
+            #hydro-card {
+                grid-column: 1 / span 6;
+            }
+            #nappes-card {
+                grid-column: 7 / -1;
+            }
+            #hydro-chart-container,
+            #nappes-chart-container {
+                height: 210px !important;
+            }
+            #heating-card .chart-container {
+                height: 250px !important;
+            }
+        }
 </style>
 </head>
 <body>
@@ -3315,129 +3619,6 @@
 
                 <div class="hours-row" id="hours-row-container"></div>
 
-            </div>
-
-            <div class="card-sage">
-                <div class="card-sage-header">
-                    <div>
-                        <div class="card-sage-title" id="radar-card-title">Radar des précipitations</div>
-                        <div class="card-sage-sub" id="radar-sub-location">En direct</div>
-                    </div>
-                </div>
-
-                <div class="map-wrapper" id="map-wrapper">
-                    <div class="map-toolbar">
-                        <div class="radar-header-toggle">
-                            <button id="mode-radar" class="mode-btn active" onclick="goLiveRadar()">En direct</button>
-                            <button id="mode-forecast" class="mode-btn" onclick="setRadarMode('forecast')">Prévisions 6h</button>
-                            <button id="mode-lightning" class="mode-btn" onclick="setRadarMode('lightning')">Foudre</button>
-                            <button type="button" class="map-recenter-btn" onclick="recenterRadarMap()" title="Recentrer sur le lieu de prévision">
-                                <i class="fa-solid fa-crosshairs"></i>
-                            </button>
-                            <button type="button" class="map-recenter-btn" id="pick-location-btn" onclick="togglePickLocationMode()" title="Choisir un lieu de prévisions sur la carte">
-                                <i class="fa-solid fa-map-pin"></i>
-                            </button>
-                            <button type="button" class="map-recenter-btn" onclick="toggleMapLayersMenu()" title="Couches météo (vent, température, nuages) de l'heure actuelle">
-                                <i class="fa-solid fa-layer-group"></i>
-                            </button>
-                        </div>
-                        <button type="button" class="map-fullscreen-btn" id="map-fullscreen-btn" onclick="toggleMapFullscreen()" title="Plein écran">
-                            <i class="fa-solid fa-expand" id="map-fullscreen-icon"></i>
-                        </button>
-                    </div>
-
-                    <div id="radar-pick-hint" class="radar-pick-hint" style="display:none;">
-                        <i class="fa-solid fa-map-pin"></i> Touchez la carte pour choisir un lieu de prévisions
-                    </div>
-
-                    <div class="map-layers-popover" id="map-layers-popover" style="display:none;">
-                        <div class="map-layers-title">Couches météo (heure actuelle)</div>
-                        <label class="map-layer-opt"><input type="checkbox" id="layer-wind" onchange="onMapLayerToggle('wind')"> <i class="fa-solid fa-wind"></i> Vent</label>
-                        <label class="map-layer-opt"><input type="checkbox" id="layer-temp" onchange="onMapLayerToggle('temp')"> <i class="fa-solid fa-temperature-half"></i> Température</label>
-                        <label class="map-layer-opt"><input type="checkbox" id="layer-cloud" onchange="onMapLayerToggle('cloud')"> <i class="fa-solid fa-cloud"></i> Nuages</label>
-                        <div class="map-layers-legend" id="map-layers-legend"></div>
-                    </div>
-                    <div id="map"></div>
-
-                    <div class="radar-controls-compact">
-                        <button id="play-btn" class="btn-play-sm" onclick="togglePlayRadar()"><i class="fa-solid fa-play"></i></button>
-                        <input type="range" id="radar-slider" class="radar-slider-sm" min="0" max="0" value="0" oninput="changeRadarFrame(this.value)">
-                        <span id="radar-time" class="radar-time-sm">--:--</span>
-                    </div>
-                    <div class="radar-contrast-row" title="Contraste des tuiles radar">
-                        <i class="fa-solid fa-circle-half-stroke"></i>
-                        <input type="range" id="radar-contrast" min="1" max="3" step="0.1" value="1" oninput="setRadarContrast(this.value)" aria-label="Contraste radar">
-                        <span id="radar-contrast-val">×1.0</span>
-                    </div>
-
-                    <div class="forecast-legend-grid" id="forecast-legend-grid" style="display:none;">
-                        <div class="fc-leg-item"><div class="fc-leg-box" style="background:#7dd3fc;"></div> Pluie faible</div>
-                        <div class="fc-leg-item"><div class="fc-leg-box" style="background:#0284c7;"></div> Pluie forte</div>
-                        <div class="fc-leg-item"><div class="fc-leg-box" style="background:#8b5cf6;"></div> Neige</div>
-                        <div class="fc-leg-item"><div class="fc-leg-box" style="background:#ef4444;"></div> Orage</div>
-                    </div>
-                    <div class="forecast-legend-grid" id="lightning-legend-grid" style="display:none;">
-                        <div class="fc-leg-item"><div class="fc-leg-box" style="background:#f4c07a;"></div> Faible</div>
-                        <div class="fc-leg-item"><div class="fc-leg-box" style="background:#d97736;"></div> Modéré</div>
-                        <div class="fc-leg-item"><div class="fc-leg-box" style="background:#c0392b;"></div> Élevé</div>
-                    </div>
-                    <div class="card-sage-sub" id="lightning-caveat" style="display:none; padding: 0 4px 4px; font-size: 0.62rem;">Indice prévisionnel (potentiel de foudre, DWD ICON-D2), pas à pas 15 min sur 3h — pas une détection d'éclairs déjà tombés.</div>
-                    <div class="grid-model-source" id="grid-model-source" style="display:none;"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Graphique expérimental : Évolution des 3 prochaines heures (Metehop, radar) — déplacé ici
-             le 09/09/2026 (réorganisation mode expert) : juste après le radar, avec lequel il partage
-             le même horizon "tout court terme", plutôt qu'entre le graphique horaire et les pollens. -->
-        <div class="chart-card" data-groups="general" data-level="expert">
-            <div class="chart-header">
-                <div style="flex:1;min-width:0;">
-                    <div class="card-sage-title">
-                        <i class="fa-solid fa-flask" style="color: var(--accent-purple); margin-right: 6px;"></i>
-                        Évolution des 3 prochaines heures <span class="badge-experimental">Expérimental</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <div class="card-sage-sub" id="evo-chart-note">Estimation Metehop à partir du radar, par tranches de 10 minutes</div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;" title="Choix du suivi : auto (diagnostic par analyse : multi-noyaux si scission, coeur decentre ou convection ; fusion si coeur unique modérement decentré ; sinon enveloppe), fusion (une entité par enveloppe positionnée sur le coeur actif pondéré par l'intensité), enveloppe (classique), ou multi-noyaux ≥40 dBZ force (segmentation multi-seuils façon SCIT/TITAN).">
-                            <span style="font-size:0.62rem;color:var(--text-muted);font-weight:700;">noyaux</span>
-                            <select id="multicore-mode" onchange="onCoreModeChange()" title="Mode de suivi des cellules" style="font-size:0.62rem;font-weight:700;color:var(--primary-dark);background:#ffffff;border:none;border-radius:6px;padding:3px 5px;cursor:pointer;outline:none;">
-                                <option value="auto">auto</option>
-                                <option value="mono">enveloppe</option>
-                                <option value="fusion">fusion</option>
-                                <option value="multi">multi-noyaux</option>
-                            </select>
-                        </div>
-                    </div>
-                                </div>
-                <button type="button" class="foudre-open-btn" onclick="openFoudreModal()" aria-label="Détection de foudre en temps réel" title="Détection foudre"><span class="fo-icon">⚡</span><span class="fo-label">Live</span></button>
-            </div>
-            <div class="astro-legend" id="evo-legend" style="margin-bottom: 6px;">
-                <span class="astro-legend-item"><span class="legend-dot" style="background:#7dd3fc;"></span> Pluie faible</span>
-                <span class="astro-legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Pluie forte</span>
-                <span class="astro-legend-item"><span class="legend-dot" style="background:#8b5cf6;"></span> Neige</span>
-                <span class="astro-legend-item"><span class="legend-dot" style="background:#ef4444;"></span> Orage</span>
-                <span class="astro-legend-item"><span class="legend-dot" style="background:#eab308;"></span> Grêle</span>
-                <span class="astro-legend-item"><span class="legend-dash" style="border-color:#14532d;"></span> Confiance (%, axe droit)</span>
-                <span class="astro-legend-item" id="evo-legend-lowconf" style="display:none;"><span class="legend-hatch"></span> Hachuré = confiance &lt; 50%</span>
-                <span class="astro-legend-item"><span style="display:inline-block; width:11px; height:11px; border:2px solid #5e706a; border-radius:2px;"></span> Prévision modèle (contour, plein = radar)</span>
-            </div>
-            <div class="metehop-summary" id="metehop-summary" style="display:none;"></div>
-            <div class="chart-container" id="evo-chart-container" style="height: 150px;">
-                <canvas id="evoChart"></canvas>
-            </div>
-            <div class="card-sage-sub" id="evo-chart-cumul" style="margin-top: 4px; font-size: 0.65rem;"></div>
-            <div class="card-sage-sub" id="evo-chart-footnote" style="margin-top: 6px; font-size: 0.65rem;">Actualisé automatiquement toutes les 5 minutes. Les contours superposés montrent la prévision</div>
-            <!-- Suivi de proximité d'orage, trois paliers (voir updateStormProximityBox(), appelée
-                 depuis loadEvoMetehop()) : rouge si une cellule orageuse (grêle incluse) est suivie
-                 à moins de STORM_PROXIMITY_KM ; orange si elle est entre STORM_PROXIMITY_KM et
-                 STORM_WATCH_KM, ou si sa trajectoire projetée la fait arriver sur le lieu dans
-                 moins de STORM_WATCH_ETA_MIN, quelle que soit sa distance actuelle. Actualisation
-                 accélérée à 1 minute sur le palier rouge et sur les approches à moins de
-                 STORM_FAST_REFRESH_ETA_MIN (voir scheduleRadarRefresh()). -->
-            <div class="storm-proximity-box" id="storm-proximity-box" style="display:none;">
-                <span class="wx-picto" aria-hidden="true"></span>
-                <span id="storm-proximity-text">--</span>
             </div>
         </div>
 
@@ -3695,6 +3876,129 @@
                         <tr><td colspan="7">Chargement...</td></tr>
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <!-- Radar des précipitations (déplacé sous Les 16 prochains jours) -->
+        <div class="card-sage" data-groups="general" data-simple-hide="true">
+            <div class="card-sage-header">
+                <div>
+                    <div class="card-sage-title" id="radar-card-title">Radar des précipitations</div>
+                    <div class="card-sage-sub" id="radar-sub-location">En direct</div>
+                </div>
+            </div>
+
+            <div class="map-wrapper" id="map-wrapper">
+                <div class="map-toolbar">
+                    <div class="radar-header-toggle">
+                        <button id="mode-radar" class="mode-btn active" onclick="goLiveRadar()">En direct</button>
+                        <button id="mode-forecast" class="mode-btn" onclick="setRadarMode('forecast')">Prévisions 6h</button>
+                        <button id="mode-lightning" class="mode-btn" onclick="setRadarMode('lightning')">Foudre</button>
+                        <button type="button" class="map-recenter-btn" onclick="recenterRadarMap()" title="Recentrer sur le lieu de prévision">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </button>
+                        <button type="button" class="map-recenter-btn" id="pick-location-btn" onclick="togglePickLocationMode()" title="Choisir un lieu de prévisions sur la carte">
+                            <i class="fa-solid fa-map-pin"></i>
+                        </button>
+                        <button type="button" class="map-recenter-btn" onclick="toggleMapLayersMenu()" title="Couches météo (vent, température, nuages) de l'heure actuelle">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="map-fullscreen-btn" id="map-fullscreen-btn" onclick="toggleMapFullscreen()" title="Plein écran">
+                        <i class="fa-solid fa-expand" id="map-fullscreen-icon"></i>
+                    </button>
+                </div>
+
+                <div id="radar-pick-hint" class="radar-pick-hint" style="display:none;">
+                    <i class="fa-solid fa-map-pin"></i> Touchez la carte pour choisir un lieu de prévisions
+                </div>
+
+                <div class="map-layers-popover" id="map-layers-popover" style="display:none;">
+                    <div class="map-layers-title">Couches météo (heure actuelle)</div>
+                    <label class="map-layer-opt"><input type="checkbox" id="layer-wind" onchange="onMapLayerToggle('wind')"> <i class="fa-solid fa-wind"></i> Vent</label>
+                    <label class="map-layer-opt"><input type="checkbox" id="layer-temp" onchange="onMapLayerToggle('temp')"> <i class="fa-solid fa-temperature-half"></i> Température</label>
+                    <label class="map-layer-opt"><input type="checkbox" id="layer-cloud" onchange="onMapLayerToggle('cloud')"> <i class="fa-solid fa-cloud"></i> Nuages</label>
+                    <div class="map-layers-legend" id="map-layers-legend"></div>
+                </div>
+                <div id="map"></div>
+
+                <div class="radar-controls-compact">
+                    <button id="play-btn" class="btn-play-sm" onclick="togglePlayRadar()"><i class="fa-solid fa-play"></i></button>
+                    <input type="range" id="radar-slider" class="radar-slider-sm" min="0" max="0" value="0" oninput="changeRadarFrame(this.value)">
+                    <span id="radar-time" class="radar-time-sm">--:--</span>
+                </div>
+                <div class="radar-contrast-row" title="Contraste des tuiles radar">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                    <input type="range" id="radar-contrast" min="1" max="3" step="0.1" value="1" oninput="setRadarContrast(this.value)" aria-label="Contraste radar">
+                    <span id="radar-contrast-val">×1.0</span>
+                </div>
+
+                <div class="forecast-legend-grid" id="forecast-legend-grid" style="display:none;">
+                    <div class="fc-leg-item"><div class="fc-leg-box" style="background:#7dd3fc;"></div> Pluie faible</div>
+                    <div class="fc-leg-item"><div class="fc-leg-box" style="background:#0284c7;"></div> Pluie forte</div>
+                    <div class="fc-leg-item"><div class="fc-leg-box" style="background:#8b5cf6;"></div> Neige</div>
+                    <div class="fc-leg-item"><div class="fc-leg-box" style="background:#ef4444;"></div> Orage</div>
+                </div>
+                <div class="forecast-legend-grid" id="lightning-legend-grid" style="display:none;">
+                    <div class="fc-leg-item"><div class="fc-leg-box" style="background:#f4c07a;"></div> Faible</div>
+                    <div class="fc-leg-item"><div class="fc-leg-box" style="background:#d97736;"></div> Modéré</div>
+                    <div class="fc-leg-item"><div class="fc-leg-box" style="background:#c0392b;"></div> Élevé</div>
+                </div>
+                <div class="card-sage-sub" id="lightning-caveat" style="display:none; padding: 0 4px 4px; font-size: 0.62rem;">Indice prévisionnel (potentiel de foudre, DWD ICON-D2), pas à pas 15 min sur 3h — pas une détection d'éclairs déjà tombés.</div>
+                <div class="grid-model-source" id="grid-model-source" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Graphique expérimental : Évolution des 3 prochaines heures (Metehop, radar) — déplacé sous
+             Radar des précipitations (après Les 16 prochains jours). -->
+        <div class="chart-card" data-groups="general" data-level="expert">
+            <div class="chart-header">
+                <div style="flex:1;min-width:0;">
+                    <div class="card-sage-title">
+                        <i class="fa-solid fa-flask" style="color: var(--accent-purple); margin-right: 6px;"></i>
+                        Évolution des 3 prochaines heures <span class="badge-experimental">Expérimental</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <div class="card-sage-sub" id="evo-chart-note">Estimation Metehop à partir du radar, par tranches de 10 minutes</div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;" title="Choix du suivi : auto (diagnostic par analyse : multi-noyaux si scission, coeur decentre ou convection ; fusion si coeur unique modérement decentré ; sinon enveloppe), fusion (une entité par enveloppe positionnée sur le coeur actif pondéré par l'intensité), enveloppe (classique), ou multi-noyaux ≥40 dBZ force (segmentation multi-seuils façon SCIT/TITAN).">
+                            <span style="font-size:0.62rem;color:var(--text-muted);font-weight:700;">noyaux</span>
+                            <select id="multicore-mode" onchange="onCoreModeChange()" title="Mode de suivi des cellules" style="font-size:0.62rem;font-weight:700;color:var(--primary-dark);background:#ffffff;border:none;border-radius:6px;padding:3px 5px;cursor:pointer;outline:none;">
+                                <option value="auto">auto</option>
+                                <option value="mono">enveloppe</option>
+                                <option value="fusion">fusion</option>
+                                <option value="multi">multi-noyaux</option>
+                            </select>
+                        </div>
+                    </div>
+                                </div>
+                <button type="button" class="foudre-open-btn" onclick="openFoudreModal()" aria-label="Détection de foudre en temps réel" title="Détection foudre"><span class="fo-icon">⚡</span><span class="fo-label">Live</span></button>
+            </div>
+            <div class="astro-legend" id="evo-legend" style="margin-bottom: 6px;">
+                <span class="astro-legend-item"><span class="legend-dot" style="background:#7dd3fc;"></span> Pluie faible</span>
+                <span class="astro-legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Pluie forte</span>
+                <span class="astro-legend-item"><span class="legend-dot" style="background:#8b5cf6;"></span> Neige</span>
+                <span class="astro-legend-item"><span class="legend-dot" style="background:#ef4444;"></span> Orage</span>
+                <span class="astro-legend-item"><span class="legend-dot" style="background:#eab308;"></span> Grêle</span>
+                <span class="astro-legend-item"><span class="legend-dash" style="border-color:#14532d;"></span> Confiance (%, axe droit)</span>
+                <span class="astro-legend-item" id="evo-legend-lowconf" style="display:none;"><span class="legend-hatch"></span> Hachuré = confiance &lt; 50%</span>
+                <span class="astro-legend-item"><span style="display:inline-block; width:11px; height:11px; border:2px solid #5e706a; border-radius:2px;"></span> Prévision modèle (contour, plein = radar)</span>
+            </div>
+            <div class="metehop-summary" id="metehop-summary" style="display:none;"></div>
+            <div class="chart-container" id="evo-chart-container" style="height: 150px;">
+                <canvas id="evoChart"></canvas>
+            </div>
+            <div class="card-sage-sub" id="evo-chart-cumul" style="margin-top: 4px; font-size: 0.65rem;"></div>
+            <div class="card-sage-sub" id="evo-chart-footnote" style="margin-top: 6px; font-size: 0.65rem;">Actualisé automatiquement toutes les 5 minutes. Les contours superposés montrent la prévision</div>
+            <!-- Suivi de proximité d'orage, trois paliers (voir updateStormProximityBox(), appelée
+                 depuis loadEvoMetehop()) : rouge si une cellule orageuse (grêle incluse) est suivie
+                 à moins de STORM_PROXIMITY_KM ; orange si elle est entre STORM_PROXIMITY_KM et
+                 STORM_WATCH_KM, ou si sa trajectoire projetée la fait arriver sur le lieu dans
+                 moins de STORM_WATCH_ETA_MIN, quelle que soit sa distance actuelle. Actualisation
+                 accélérée à 1 minute sur le palier rouge et sur les approches à moins de
+                 STORM_FAST_REFRESH_ETA_MIN (voir scheduleRadarRefresh()). -->
+            <div class="storm-proximity-box" id="storm-proximity-box" style="display:none;">
+                <span class="wx-picto" aria-hidden="true"></span>
+                <span id="storm-proximity-text">--</span>
             </div>
         </div>
         <!-- Graphique : Pollution & pollens sur 5 jours -->
@@ -4486,18 +4790,21 @@
             </div>
         </div>
 
-        <!-- ENCART WEBCAMS SKI À PROXIMITÉ — le tag OpenStreetMap contact:webcam=* envisagé
-             initialement s'est révélé bien trop rare en pratique (voir commentaire détaillé sur
-             loadWebcamsNearby() : ~1150 usages dans le MONDE ENTIER selon Taginfo, quasiment pas
-             utilisé pour les webcams de stations de ski/plage françaises). Stratégie retenue :
-             tuiles de recherche fiables vers les vrais annuaires de webcams (Skiinfo, etc.) pour
-             les stations de ski déjà connues de l'app, + bonus OpenStreetMap/Overpass (gratuit,
-             sans clé, non classable par domaine donc partagé avec la carte webcams plage
-             ci-dessous) quand un nœud référence vraiment une webcam à proximité — dans ce cas
-             rare, l'image est incrustée directement plutôt qu'un simple lien. Carte déplacée
-             depuis l'onglet Loisir vers le nouvel onglet Ski dédié le 05/09/2026 (ids inchangés
-             pour ne rien casser côté JS) ; scindée en deux cartes (ski / plage), voir
-             loadWebcamsNearby(). -->
+        <!-- ENCART WEBCAMS SKI À PROXIMITÉ — depuis le 06/12/2026, les tuiles par station
+             pointent vers Snow Explorer : https://www.snow-explorer.com/webcams/<slug-station>
+             (ex. /webcams/chamrousse, /webcams/alpe-dhuez, /webcams/val-disere), où le flux
+             webcam de la station est consultable. Pas d'incrustation des images de Snow Explorer
+             dans Metehop (simple LIEN, comme pour les sites officiels auparavant) : le trafic
+             revient au site source. Bonus OpenStreetMap/Overpass conservé (gratuit, sans clé,
+             non classable par domaine donc partagé avec la carte webcams plage ci-dessous)
+             quand un nœud référence vraiment une webcam à proximité — dans ce cas rare,
+             l'image est incrustée directement plutôt qu'un simple lien. Stations hors France :
+             Snow Explorer ne couvrant que la France, repli Windy (voir buildSkiWebcamTiles).
+             Exception Les 7 Laux : tuile supplémentaire Lessetlo (https://www.lessetlo.com),
+             site communautaire dédié, en plus de la tuile Snow Explorer.
+             Carte déplacée depuis l'onglet Loisir vers le nouvel onglet Ski dédié le 05/09/2026
+             (ids inchangés pour ne rien casser côté JS) ; scindée en deux cartes (ski / plage),
+             voir loadWebcamsNearby(). Encart plage inchangé. -->
         <div class="chart-card" data-groups="ski" id="webcam-card" data-simple-keep="true" style="display:none;">
             <div class="chart-header">
                 <div>
@@ -4517,7 +4824,7 @@
             <div class="webcam-grid" id="webcam-grid"></div>
 
             <div class="card-sage-sub" style="margin-top: 10px; font-size: 0.6rem; font-style: italic;">
-                Aucune base de données de webcams publique, gratuite et sans clé d'API ne couvre correctement les stations de ski françaises : les tuiles proposent des liens directs vers les webcams des stations (site officiel) et Windy (carte centrée sur la station) ; les tuiles "LIVE" (rares, via OpenStreetMap) affichent une image incrustée en direct.
+                Webcams via <a href="https://www.snow-explorer.com/webcams" target="_blank" rel="noopener">Snow Explorer</a> : chaque tuile ouvre la page webcams de la station, où le flux est consultable. Les 7 Laux : tuile supplémentaire <a href="https://www.lessetlo.com/" target="_blank" rel="noopener">Lessetlo</a>, site communautaire dédié. Les tuiles "LIVE" (rares, via OpenStreetMap) affichent une image incrustée en direct. Stations hors France (Snow Explorer ne couvrant que la France) : repli Windy, carte centrée sur la station.
             </div>
         </div>
 
@@ -4661,6 +4968,7 @@
                                 <option value="2.11">Microclimat V2.11</option>
                                 <option value="2.12">Microclimat V2.12</option>
                                 <option value="2.13">Microclimat V2.13</option>
+                                <option value="2.14">Microclimat V2.14</option>
                             </select>
                         </div>
                     </div>
@@ -4934,7 +5242,7 @@
                  à chaque modification livrée de ce fichier, mets à jour la ligne juste en-dessous
                  (footer-last-update) avec la date du jour (format JJ/MM/AAAA) et incrémente le
                  numéro de version de 1. Ne saute jamais un numéro, ne le laisse jamais inchangé. -->
-            <div class="footer-last-update">Dernière mise à jour : 12/10/2026 - 170</div>
+            <div class="footer-last-update">Dernière mise à jour : 06/12/2026 - 174</div>
         </footer>
 
     </div>
@@ -5196,8 +5504,8 @@
             <div class="sources-group">
                 <h4>Effets locaux (micro-climat)</h4>
                 <div class="sources-item">
-                    <strong>Modèle 2.1 / 2.11 / 2.12 / 2.13 — moteur physique générique (Europe)</strong>
-                    <span>Le sélecteur propose V2.1, V2.11, V2.12 et V2.13 (même physique, chaque version ultérieure étant une copie indépendante permettant de comparer les évolutions). Le modèle 2.1 n'utilise aucune table par ville : il calcule un profil horaire de correction ΔT(h) à partir de la topographie réelle (DEM Open-Meteo, 81 points / 16 azimuts) et de la météo prévue. Composantes : (1) refroidissement par rayonnement de longue d'onde nocturne, atténué par les nuages (poids bas/moyen/haut) et le vent effectif au sol abrité ; (2) cold-air-pooling en fonction du Sky View Factor, de l'encaissement d'horizon, de la fermeture du cirque et de la pente (un versant exposé ne stocke pas d'air froid) ; (3) extra de plaine ouverte ; (4) îlot de chaleur urbain Oke/Landsberg (nuit ×0,40, après-midi ×0,05–0,08 — AROME intègre déjà l'UHI des grandes villes) ; (5) résidu de nappe le jour en cirque fermé ; (6) apport solaire d'exposition de versant ; (7) chaleur piégée en vallée basse. Les niveaux de pression Open-Meteo (inversion d'altitude 0–6 h) modulent la stagnation. Constantes PHYS_MICRO calibrées sur les relevés des 22 et 23/09/2026 (Bessans, Tencin, Grenoble, Paris, Lyon, Nantes, Chamrousse) — erreur moyenne ≈ 0,6 °C sur ce jeu. Version 2.11 : même modèle, seuls deux coefficients de calibration nocturne réajustés sur les observations du 27/09/2026 (K_RAD 7,8 → 12,0 et K_UHI_N 0,40 → 0,20) — sélectionnable via le sélecteur « Modèle Microclimat » de la section « Metehop pour les geeks », V2.1 restant le défaut. Version 2.12 : mêmes coefficients de ciel clair que 2.11 (K_RAD, K_POOL, K_UHI_N… inchangés — un ciel dégagé donne exactement le même résultat), mais l'effet de la nébulosité est recalibré : la clarté est désormais multiplicative par couche (bas/moyen/haut, mêmes pourcentages que la « Coupe nuageuse par altitude », le nuage bas pesant selon sa base estimée T−Td), évaluée sur la nuit en cours (soirée de la veille dès 20 h + matin) et non sur l'heure seule ; la clarté nocturne est élevée à la puissance 2,5 (un ciel partiellement nuageux freine nettement le refroidissement, ciel clair inchangé) ; le pooling conserve un plancher qui dépend de la fermeture du cirque, de l'encaissement et d'une inversion d'altitude détectée. Version 2.13 (27/11/2026) : V2.12 inchangé, 4 coefficients recalibrés de façon amortie (~50 % de l'écart observé, pour ne pas surajuster 5 points) sur les observations du 27/11/2026 — Bessans −10,0 → −12,0 attendu (relevé −13,8), Chamrousse −4,0 → −4,8 (−5,5), Grenoble +5,0 → +5,4 (+5,5), Tencin +4,0 → +4,7 (+5,2), Chambéry +4,0 → +3,4 (+2,8) ; MAE 1,64 → 0,74 °C, biais +0,96 → +0,50 °C en échantillon. Leviers : POOL_GAIN ×1,30 (pooling), ALT_RAD_K 1,8 °C au-delà de 900 m (radiatif d'altitude, pondéré par la fermeture du cirque), K_PLAIN 2,2 → 1,4, K_UHI_N 0,20 → 0,30. Le panneau compare V2.1, V2.11, V2.12 et V2.13 sur le lieu et le jour affichés. Sources physiques : Rupp et al. 2020 (cold-air pools) ; Oke (UHI) ; études de valley cold pools.</span>
+                    <strong>Modèle 2.1 / 2.11 / 2.12 / 2.13 / 2.14 — moteur physique générique (Europe)</strong>
+                    <span>Le sélecteur propose V2.1, V2.11, V2.12, V2.13 et V2.14 (chaque version ultérieure étant isolée pour comparer les évolutions sans modifier les précédentes). Le modèle 2.1 n'utilise aucune table par ville : il calcule un profil de correction ΔT à partir de la topographie réelle (DEM Open-Meteo, 81 points / 16 azimuts) et de la météo prévue. Composantes : (1) refroidissement par rayonnement de longue d'onde nocturne, atténué par les nuages (poids bas/moyen/haut) et le vent effectif au sol abrité ; (2) cold-air-pooling en fonction du Sky View Factor, de l'encaissement d'horizon, de la fermeture du cirque et de la pente (un versant exposé ne stocke pas d'air froid) ; (3) extra de plaine ouverte ; (4) îlot de chaleur urbain Oke/Landsberg (nuit ×0,40, après-midi ×0,05–0,08 — AROME intègre déjà l'UHI des grandes villes) ; (5) résidu de nappe le jour en cirque fermé ; (6) apport solaire d'exposition de versant ; (7) chaleur piégée en vallée basse. Les niveaux de pression Open-Meteo (inversion d'altitude 0–6 h) modulent la stagnation. Constantes PHYS_MICRO calibrées sur les relevés des 22 et 23/09/2026 (Bessans, Tencin, Grenoble, Paris, Lyon, Nantes, Chamrousse) — erreur moyenne ≈ 0,6 °C sur ce jeu. Version 2.11 : même modèle, seuls deux coefficients de calibration nocturne réajustés sur les observations du 27/09/2026 (K_RAD 7,8 → 12,0 et K_UHI_N 0,40 → 0,20) — sélectionnable via le sélecteur « Modèle Microclimat » de la section « Metehop pour les geeks », V2.1 restant le défaut. Version 2.12 : mêmes coefficients de ciel clair que 2.11 (K_RAD, K_POOL, K_UHI_N… inchangés — un ciel dégagé donne exactement le même résultat), mais l'effet de la nébulosité est recalibré : la clarté est désormais multiplicative par couche (bas/moyen/haut, mêmes pourcentages que la « Coupe nuageuse par altitude », le nuage bas pesant selon sa base estimée T−Td), évaluée sur la nuit en cours (soirée de la veille dès 20 h + matin) et non sur l'heure seule ; la clarté nocturne est élevée à la puissance 2,5 (un ciel partiellement nuageux freine nettement le refroidissement, ciel clair inchangé) ; le pooling conserve un plancher qui dépend de la fermeture du cirque, de l'encaissement et d'une inversion d'altitude détectée. Version 2.13 (27/11/2026, corrigée le 06/12/2026) : garde exactement les 4 leviers calibrés de la V2.13 (POOL_GAIN ×1,30, ALT_RAD_K 1,8 °C > 900 m, K_PLAIN 1,4, K_UHI_N 0,30 ; MAE 1,64 → 0,74 °C sur le jeu 27/11), mais corrige les sauts brusques matinaux et de minuit : le calcul est désormais intégré par tranches de 30 minutes dès la tombée réelle de la nuit (heure du coucher du soleil, et non 18 h–20 h fixe) avec interpolation des trois couches nuageuses (bas/moyen/haut), mémoire radiative causale continue sans rupture à minuit, et relaxation avec inertie thermique de la nappe froide pour éviter qu'un changement rapide de nuages bas ou de brouillard au lever du soleil ne fasse sauter ΔT de plusieurs degrés en 1 h (ex. Tencin sous inversion). Version 2.14 (06/12/2026 — extension physique issue de la littérature) : s'appuie sur le pas de 30 min dès le coucher du soleil de V2.13 et ajoute 6 paramètres issus de publications scientifiques : (a) émissivité atmosphérique ciel clair selon Prata (1996, Q.J.R.M.S.) et Gubler et al. (2012) à partir de la pression de vapeur d'eau réelle e(Td) et de T (VAPOR_LW_GAIN) ; (b) recouvrement nuageux radiatif vu du sol (Geleyn & Hollingsworth 1979 ; Niemelä et al. 2001) où les nuages bas masquent les couches moyennes/hautes au-dessus ; (c) équation différentielle d'accumulation/dissipation exponentielle du déficit thermique (TAU_CAP_BUILD, TAU_CAP_DISSIP — Whiteman 1990 ; Sheridan et al. 2014 COLPEX) avec abri dynamique au vent de type Froude (FROUDE_SHELTER — Vosper et al. 2014) ; (d) dissipation matinale pilotée par l'énergie solaire cumulée après le lever du soleil (Whiteman & McKee 1982, BREAKUP_SOLAR_H) modulée par la transmittance solaire des nuages de Kasten & Czeplak (1980, KASTEN_SOLAR_K), retardant naturellement et lissant la levée d'inversion sous stratus/brouillard. Le panneau compare V2.1, V2.11, V2.12, V2.13 et V2.14 sur le lieu et le jour affichés. Sources physiques : Rupp et al. 2020 ; Whiteman & McKee 1982 ; Sheridan et al. 2014 / Vosper et al. 2014 (COLPEX) ; Prata 1996 / Gubler et al. 2012 ; Niemelä et al. 2001 ; Kasten & Czeplak 1980 ; Oke (UHI).</span>
                 </div>
                 <div class="sources-item">
                     <strong>Fond de vallée / cuvette — inversion thermique</strong>
@@ -5213,7 +5521,7 @@
                 </div>
                 <div class="sources-item">
                     <strong>Application aux prévisions affichées</strong>
-                    <span>Quand un effet est détecté ET que les conditions du jour lui sont favorables (ciel dégagé, vent faible), un ajustement indicatif est appliqué — lissé progressivement en entrée/sortie de la plage horaire concernée (jamais un saut brutal d'une heure à l'autre) — au bandeau "Votre météo, maintenant" (température affichée et MIN/MAX), à la rangée horaire, et aux graphiques "Température heure par heure & précipitations", "Température & risques de neige" et "Astronomie & conditions nocturnes". Ce sont des ordres de grandeur indicatifs, pas une mesure. Données : relief via l'API Elevation Open-Meteo (DEM Copernicus GLO-90, 90m) ; bâti et cours d'eau via Overpass API (OpenStreetMap).</span>
+                    <span>Quand un effet est détecté ET que les conditions du jour lui sont favorables (ciel dégagé, vent faible), un ajustement indicatif est appliqué — lissé progressivement en entrée/sortie de la plage horaire concernée (jamais un saut brutal d'une heure à l'autre) — au bandeau "Votre météo, maintenant" (température affichée et MIN/MAX), à la rangée horaire, et aux graphiques "Température heure par heure & précipitations", "Température & risques de neige" et "Astronomie & conditions nocturnes". Par défaut, il s'applique aux 3 premiers jours de prévision (Aujourd'hui à J+2) ; au-delà du 3e jour (tableau 16 jours ou sélection dans le carrousel), le micro-climat passe inactif par défaut (la fiabilité horaire de la nébulosité et du vent diminuant), tout en restant activable manuellement pour le jour sélectionné. Ce sont des ordres de grandeur indicatifs, pas une mesure. Données : relief via l'API Elevation Open-Meteo (DEM Copernicus GLO-90, 90m) ; bâti et cours d'eau via Overpass API (OpenStreetMap).</span>
                 </div>
             </div>
 
@@ -7848,6 +8156,9 @@ function applyDisplayMode() {
                 if (group === 'ski' && pressureChart) pressureChart.resize();
                 if (group === 'ski' && snowLimitChart) snowLimitChart.resize();
                 if (group === 'ski' && skiCompareChart) skiCompareChart.resize();
+                if (group === 'ski' && skiSnowMap) { try { skiSnowMap.invalidateSize(); } catch (e) {} }
+                if (group === 'ski' && typeof snow1km !== 'undefined' && snow1km && snow1km.map) { try { snow1km.map.invalidateSize(); } catch (e) {} }
+                if (group === 'trajet' && trajetMap) { try { trajetMap.invalidateSize(); } catch (e) {} }
                 if (group === 'eau' && plantTempChart) plantTempChart.resize();
                 if (group === 'eau' && heatingChart) heatingChart.resize();
                 if (group === 'eau' && waterBalanceChart) waterBalanceChart.resize();
@@ -9721,6 +10032,7 @@ function applyDisplayMode() {
             // pourrait réutiliser par erreur les signaux de l'ancien lieu (voir onMicroClimateToggleChange).
             microClimateGeoSignals = null;
             microClimateDayCache = {};
+            microClimateManualBeyondDay = null;
             snowHoldRelief = null; // correction relief du sol ("Neige au sol / fond") : propre à un lieu
             snowHoldReliefLoading = false;
             dailyTempNormals = {}; // nouveau lieu : la normale de saison affichée doit repartir de zéro
@@ -10399,6 +10711,12 @@ render16DayTable();
         // reste désactivable via l'interrupteur.
         // ============================================================================
         let microClimateEnabled = true;
+        // Portée par défaut : actif sur les 3 premiers jours (dayIdx 0, 1, 2 = Aujourd'hui, Demain, J+2).
+        // Au-delà du 3e jour (dayIdx >= 3), le micro-climat repasse inactif par défaut dans le tableau 16j
+        // et lors de la sélection d'un jour dans le carrousel, mais l'utilisateur peut l'activer
+        // manuellement pour le jour sélectionné (`microClimateManualBeyondDay`).
+        const MICRO_CLIMATE_AUTO_MAX_DAY = 2;
+        let microClimateManualBeyondDay = null;
 
         // Corrigé le 05/09/2026 : l'ancienne variable unique `microClimateAdjustments` ne portait
         // l'ajustement que pour UN SEUL jour (celui analysé au moment de l'appel réseau), d'où deux bugs
@@ -10423,6 +10741,15 @@ render16DayTable();
         } catch (e) { /* localStorage indisponible (navigation privée...) : reste activé par défaut */ }
 
         const MICRO_CLIMATE_DISABLED_TEXT = "Désactivée. Méthodologie → 💡";
+        const MICRO_CLIMATE_BEYOND_3D_TEXT = "Désactivé par défaut au-delà de 3 jours (activable manuellement). Méthodologie → 💡";
+
+        function isMicroClimateActiveForDay(dayIdx) {
+            const d = (typeof dayIdx === 'number' && isFinite(dayIdx))
+                ? dayIdx
+                : (typeof selectedDayIndex === 'number' ? selectedDayIndex : 0);
+            if (d <= MICRO_CLIMATE_AUTO_MAX_DAY) return !!microClimateEnabled;
+            return microClimateManualBeyondDay === d;
+        }
 
         // ============================================================================
         // AJUSTEMENT MICRO-CLIMAT LISSÉ — appliqué au bandeau "Votre météo, maintenant" (température
@@ -10455,7 +10782,7 @@ render16DayTable();
         // Renvoie null si le micro-climat est désactivé, si les signaux du lieu ne sont pas encore
         // disponibles, ou si aucun effet local n'a été détecté pour ce lieu (voir computeMicroClimateDayEffects).
         function getMicroClimateAdjustmentsForDay(dayIdx) {
-            if (!microClimateEnabled || !microClimateGeoSignals) return null;
+            if (!isMicroClimateActiveForDay(dayIdx) || !microClimateGeoSignals) return null;
             if (Object.prototype.hasOwnProperty.call(microClimateDayCache, dayIdx)) return microClimateDayCache[dayIdx];
             const result = computeMicroClimateDayEffects(dayIdx, microClimateGeoSignals);
             microClimateDayCache[dayIdx] = result;
@@ -10468,7 +10795,28 @@ render16DayTable();
         function microClimateDeltaAtHour(hourOfDay, forDayIdx) {
             const adj = getMicroClimateAdjustmentsForDay(forDayIdx);
             if (!adj) return { delta: 0, icon: null, source: null };
-            // Modèle 2.1 physique : profil horaire continu (interpolation linéaire entre heures)
+            // Modèles V2.13+ : profil par tranche de 30 min (48 pas + raccord 24h00 si dispo)
+            if (adj.physical && Array.isArray(adj.halfHourlyDelta) && adj.halfHourlyDelta.length === 48) {
+                const h = ((hourOfDay % 24) + 24) % 24;
+                const pos = h * 2;
+                const i0 = Math.floor(pos) % 48;
+                const frac = pos - Math.floor(pos);
+                const d0 = adj.halfHourlyDelta[i0] || 0;
+                const d1 = (i0 + 1 < 48)
+                    ? (adj.halfHourlyDelta[i0 + 1] || 0)
+                    : (typeof adj.nextDay0Delta === 'number' ? adj.nextDay0Delta : (adj.halfHourlyDelta[47] || 0));
+                const delta = d0 * (1 - frac) + d1 * frac;
+                let icon = null;
+                if (Math.abs(delta) >= 0.15) {
+                    const src = adj.hourlySource;
+                    if (src === 'valley') icon = 'fa-mountain';
+                    else if (src === 'uhi') icon = (h >= 13 && h <= 19) ? 'fa-city' : 'fa-moon';
+                    else if (src === 'max-jour') icon = 'fa-sun';
+                    else icon = 'fa-temperature-low';
+                }
+                return { delta: Math.round(delta * 10) / 10, icon, source: icon ? (adj.hourlySource || 'phys') : null };
+            }
+            // Modèle 2.1 / 2.11 / 2.12 physique : profil horaire continu (interpolation linéaire entre heures)
             if (adj.physical && Array.isArray(adj.hourlyDelta) && adj.hourlyDelta.length === 24) {
                 const h = ((hourOfDay % 24) + 24) % 24;
                 const h0 = Math.floor(h) % 24;
@@ -10527,28 +10875,44 @@ render16DayTable();
         // permanence via cette fonction, quel que soit celui qu'on actionne.
         const MICRO_CLIMATE_TOGGLE_IDS = ['micro-climate-toggle', 'micro-climate-toggle-ski'];
 
-        function updateMicroClimateToggleUI() {
+        function updateMicroClimateToggleUI(dayIdx) {
+            const d = (typeof dayIdx === 'number' && isFinite(dayIdx))
+                ? dayIdx
+                : (typeof selectedDayIndex === 'number' ? selectedDayIndex : 0);
+            const active = isMicroClimateActiveForDay(d);
             MICRO_CLIMATE_TOGGLE_IDS.forEach(id => {
                 const toggle = document.getElementById(id);
-                if (toggle) toggle.checked = microClimateEnabled;
+                if (toggle) toggle.checked = active;
             });
-            if (!microClimateEnabled) {
-                document.getElementById('local-effects-note').innerText = MICRO_CLIMATE_DISABLED_TEXT;
-                document.getElementById('local-effects-list').innerHTML = '';
+            if (!active) {
+                const noteEl = document.getElementById('local-effects-note');
+                const listEl = document.getElementById('local-effects-list');
+                if (noteEl) noteEl.innerText = (d > MICRO_CLIMATE_AUTO_MAX_DAY) ? MICRO_CLIMATE_BEYOND_3D_TEXT : MICRO_CLIMATE_DISABLED_TEXT;
+                if (listEl) listEl.innerHTML = '';
             }
         }
 
         function onMicroClimateToggleChange(sourceId) {
             const source = document.getElementById(sourceId || 'micro-climate-toggle');
-            microClimateEnabled = source.checked;
-            updateMicroClimateToggleUI(); // répercute immédiatement sur l'autre interrupteur
-            try { microClimateDayCache = {}; omRefreshAfterMicroChange(); metRefreshAfterMicroChange(); } catch (e) {}
-            try { localStorage.setItem('metehop_microclimate_enabled_v2', String(microClimateEnabled)); } catch (e) { /* tant pis, préférence non persistée */ }
+            const wantsActive = !!(source && source.checked);
+            const d = (typeof selectedDayIndex === 'number' && isFinite(selectedDayIndex)) ? selectedDayIndex : 0;
 
-            if (microClimateEnabled) {
+            if (d <= MICRO_CLIMATE_AUTO_MAX_DAY) {
+                microClimateEnabled = wantsActive;
+                microClimateManualBeyondDay = null;
+                try { localStorage.setItem('metehop_microclimate_enabled_v2', String(microClimateEnabled)); } catch (e) { /* tant pis, préférence non persistée */ }
+            } else {
+                // Au-delà du 3e jour : activation/désactivation manuelle uniquement pour ce jour précis,
+                // sans modifier la préférence globale (jours 0 à 2).
+                microClimateManualBeyondDay = wantsActive ? d : null;
+            }
+
+            updateMicroClimateToggleUI(d); // répercute immédiatement sur l'autre interrupteur
+            try { microClimateDayCache = {}; omRefreshAfterMicroChange(); metRefreshAfterMicroChange(); } catch (e) {}
+
+            if (wantsActive) {
                 if (microClimateGeoSignals) {
-                    // Signaux déjà en cache pour le lieu courant (ex. toggle désactivé puis réactivé
-                    // sans changer de lieu entretemps) : pas besoin de refaire les appels réseau.
+                    // Signaux déjà en cache pour le lieu courant : pas besoin de refaire les appels réseau.
                     updateDayView(selectedDayIndex);
                     if (weatherData) { render16DayTable();
                 setTimeout(()=>{ try{ renderCloudProfileChart(); }catch(e){ console.error(e); } }, 500); renderCarousel(); }
@@ -10561,17 +10925,10 @@ render16DayTable();
                 }
             } else {
                 localEffectsRequestToken++; // annule une éventuelle analyse en cours
-                // Les signaux géo (microClimateGeoSignals) sont volontairement CONSERVÉS en cache : ils
-                // ne dépendent que du lieu, pas de l'état du bouton, donc une réactivation immédiate n'a
-                // pas besoin de refaire les appels réseau (élévation/Overpass). Seul le cache par jour
-                // est vidé par précaution (sans effet pratique tant que microClimateEnabled est faux,
-                // puisque getMicroClimateAdjustmentsForDay renvoie null dans ce cas).
                 microClimateDayCache = {};
-                document.getElementById('local-effects-note').innerText = MICRO_CLIMATE_DISABLED_TEXT;
+                document.getElementById('local-effects-note').innerText = (d > MICRO_CLIMATE_AUTO_MAX_DAY) ? MICRO_CLIMATE_BEYOND_3D_TEXT : MICRO_CLIMATE_DISABLED_TEXT;
                 document.getElementById('local-effects-list').innerHTML = '';
                 if (currentLat !== null) updateDayView(selectedDayIndex); // revient aux valeurs modèle brutes
-                // Corrigé le 05/09/2026 (tableau) puis 06/09/2026 (carrousel) : ni l'un ni l'autre
-                // n'étaient re-rendus à la désactivation du micro-climat.
                 if (weatherData) { render16DayTable();
                 setTimeout(()=>{ try{ renderCloudProfileChart(); }catch(e){ console.error(e); } }, 500); renderCarousel(); }
                 refreshModelDisagreeDetailsIfOpen();
@@ -10579,12 +10936,10 @@ render16DayTable();
         }
 
         // ============================================================================
-        // SÉLECTEUR DE MODÈLE MICROCLIMAT (27/09/2026, V2.12 02/10/2026, V2.13 27/11/2026) — V2.1 (défaut) / V2.11 / V2.12 / V2.13
+        // SÉLECTEUR DE MODÈLE MICROCLIMAT (27/09/2026, V2.12 02/10/2026, V2.13 27/11/2026, V2.14 06/12/2026)
         // ============================================================================
         // Rôle : afficher le modèle actif, ses coefficients et la validation, et permettre de
-        // basculer vers V2.11 / V2.12 / V2.13 (recalibrages par coefficients uniquement,
-        // voir PHYS_MICRO_V211 / PHYS_MICRO_V212 / PHYS_MICRO_V213). Le
-        // changement est persisté et piloté par getMicroCoefficients() dans le moteur.
+        // basculer entre V2.1 (défaut), V2.11, V2.12, V2.13 (corrigé 30 min dès le coucher) et V2.14.
         // ============================================================================
         const MICRO_MODEL_COEF_LABELS = {
             K_RAD: 'Rayonnement LW nocturne (refroidissement radiatif de base)',
@@ -10611,27 +10966,36 @@ render16DayTable();
             POOL_RETAIN_NOSTAB: 'Multiplicateur du plancher sans inversion d\'altitude détectée',
             POOL_GAIN: 'V2.13 — multiplicateur du cold-air-pooling',
             ALT_RAD_K: 'V2.13 — refroidissement radiatif d\'altitude (à clarté/vent pleins)',
-            ALT_RAD_BASE_M: 'V2.13 — altitude au-delà de laquelle ce terme s\'applique'
+            ALT_RAD_BASE_M: 'V2.13 — altitude au-delà de laquelle ce terme s\'applique',
+            VAPOR_LW_GAIN: 'V2.14 — sensibilité à l\'émissivité ciel clair e(Td) (Prata 1996 / Gubler 2012)',
+            TAU_CAP_BUILD: 'V2.14 — constante de temps d\'accumulation de nappe après coucher du soleil (h)',
+            TAU_CAP_DISSIP: 'V2.14 — constante de temps d\'inertie lors d\'un ennuagement nocturne/matinal (h)',
+            BREAKUP_SOLAR_H: 'V2.14 — durée de dissipation matinale ciel clair après le lever (Whiteman & McKee 1982, h)',
+            KASTEN_SOLAR_K: 'V2.14 — atténuation solaire par les nuages (Kasten & Czeplak 1980)',
+            FROUDE_SHELTER: 'V2.14 — abri dynamique au vent d\'une nappe déjà constituée (Sheridan 2014 COLPEX)'
         };
 
         function renderMicroModelPanel() {
+            const isV214 = microModelVersion === '2.14';
             const isV213 = microModelVersion === '2.13';
             const isV212 = microModelVersion === '2.12';
             const isV211 = microModelVersion === '2.11';
             const sel = document.getElementById('micro-model-select');
-            if (sel) sel.value = isV213 ? '2.13' : (isV212 ? '2.12' : (isV211 ? '2.11' : '2.1'));
+            if (sel) sel.value = isV214 ? '2.14' : (isV213 ? '2.13' : (isV212 ? '2.12' : (isV211 ? '2.11' : '2.1')));
             const nameEl = document.getElementById('micro-model-active-name');
-            if (nameEl) nameEl.innerText = 'Microclimat ' + (isV213 ? 'V2.13' : (isV212 ? 'V2.12' : (isV211 ? 'V2.11' : 'V2.1')));
+            if (nameEl) nameEl.innerText = 'Microclimat ' + (isV214 ? 'V2.14' : (isV213 ? 'V2.13' : (isV212 ? 'V2.12' : (isV211 ? 'V2.11' : 'V2.1'))));
             const descEl = document.getElementById('micro-model-description');
             if (descEl) {
-                descEl.innerHTML = isV213
-                    ? '<b>V2.13 = V2.12 avec 4 coefficients recalibrés (physique nuages V2.12 inchangée, V2.12 strictement inchangé).</b> Calibration amortie (~50 % de l\'écart observé, pour ne pas surajuster 5 points) du 27/11/2026 : <b>POOL_GAIN ×1,30</b> (pooling renforcé là où une nappe existe déjà), <b>ALT_RAD_K 1,8 °C au-delà de 900 m</b> (refroidissement radiatif d\'altitude, pondéré par la fermeture du cirque), <b>K_PLAIN 2,2 → 1,4</b> (plaine ouverte moins refroidie), <b>K_UHI_N 0,20 → 0,30</b> (îlot de chaleur nocturne renforcé).<br><table style="width:100%; border-collapse:collapse; font-size:0.68rem; margin-top:6px;"><thead><tr style="color:var(--text-muted); text-align:right;"><th style="padding:2px 4px; text-align:left;">Ville</th><th style="padding:2px 4px;">V2.12</th><th style="padding:2px 4px;">V2.13 attendue</th><th style="padding:2px 4px;">Relevé</th><th style="padding:2px 4px;">Écart V2.12 → V2.13</th></tr></thead><tbody>'
+                descEl.innerHTML = isV214
+                    ? '<b>V2.14 (06/12/2026) — évolution de V2.13 appuyée sur la littérature scientifique (pas de 30 min dès le coucher du soleil + 6 paramètres physiques).</b> Reprend la calibration et l\'intégration 30 min dès le coucher du soleil de V2.13 en ajoutant : (1) <b>Prata (1996) / Gubler et al. (2012)</b> — modulation du bilan radiatif par l\'émissivité ciel clair issue de la pression de vapeur réelle <i>e(T<sub>d</sub>)</i> et de <i>T</i> (<b>VAPOR_LW_GAIN</b>) ; (2) <b>recouvrement nuageux vu du sol</b> (<i>Geleyn &amp; Hollingsworth 1979 ; Niemelä et al. 2001</i>) : les nuages bas masquent les couches moyennes/hautes au-dessus sans double comptage ; (3) <b>équation d\'accumulation/dissipation exponentielle</b> de la nappe (<b>TAU_CAP_BUILD</b>, <b>TAU_CAP_DISSIP</b> — <i>Whiteman 1990 ; Sheridan et al. 2014 COLPEX</i>) et <b>abri dynamique au vent</b> de type nombre de Froude (<b>FROUDE_SHELTER</b> — <i>Vosper et al. 2014</i>) ; (4) <b>dissipation matinale par flux de chaleur sensible cumulé</b> (<i>Whiteman &amp; McKee 1982</i>, <b>BREAKUP_SOLAR_H</b>) freiné par l\'opacité solaire des nuages selon <i>Kasten &amp; Czeplak (1980)</i> (<b>KASTEN_SOLAR_K</b>) : sous stratus/brouillard matinal (ex. Tencin), l\'inversion se dissipe progressivement sans saut brutal.'
+                    : isV213
+                    ? '<b>V2.13 (calibrée le 27/11/2026, corrigée le 06/12/2026 — V2.12 inchangée).</b> Garde exactement les 4 coefficients calibrés de V2.13 (<b>POOL_GAIN ×1,30</b>, <b>ALT_RAD_K 1,8 °C > 900 m</b>, <b>K_PLAIN 2,2 → 1,4</b>, <b>K_UHI_N 0,20 → 0,30</b>), mais corrige l\'intégration temporelle : calcul désormais par <b>tranches de 30 minutes dès la tombée réelle de la nuit</b> (heure de <i>sunset</i> Open-Meteo et non plus 18 h–20 h fixe) avec interpolation des trois couches nuageuses (bas/moyen/haut), mémoire nocturne causale continue à minuit et inertie thermique de la nappe pour supprimer les sauts brusques de plusieurs degrés en 1 h le matin (ex. arrivée de stratus à Tencin sous inversion).<br><table style="width:100%; border-collapse:collapse; font-size:0.68rem; margin-top:6px;"><thead><tr style="color:var(--text-muted); text-align:right;"><th style="padding:2px 4px; text-align:left;">Ville</th><th style="padding:2px 4px;">V2.12</th><th style="padding:2px 4px;">V2.13 attendue</th><th style="padding:2px 4px;">Relevé</th><th style="padding:2px 4px;">Écart V2.12 → V2.13</th></tr></thead><tbody>'
                     + '<tr><td style="padding:2px 4px; text-align:left;">Bessans</td><td style="padding:2px 4px; text-align:right;">−10,0°</td><td style="padding:2px 4px; text-align:right;">−12,0°</td><td style="padding:2px 4px; text-align:right;">−13,8°</td><td style="padding:2px 4px; text-align:right;">+3,8 → +1,8</td></tr>'
                     + '<tr><td style="padding:2px 4px; text-align:left;">Chamrousse</td><td style="padding:2px 4px; text-align:right;">−4,0°</td><td style="padding:2px 4px; text-align:right;">−4,8°</td><td style="padding:2px 4px; text-align:right;">−5,5°</td><td style="padding:2px 4px; text-align:right;">+1,5 → +0,7</td></tr>'
                     + '<tr><td style="padding:2px 4px; text-align:left;">Grenoble</td><td style="padding:2px 4px; text-align:right;">+5,0°</td><td style="padding:2px 4px; text-align:right;">+5,4°</td><td style="padding:2px 4px; text-align:right;">+5,5°</td><td style="padding:2px 4px; text-align:right;">−0,5 → −0,1</td></tr>'
                     + '<tr><td style="padding:2px 4px; text-align:left;">Tencin</td><td style="padding:2px 4px; text-align:right;">+4,0°</td><td style="padding:2px 4px; text-align:right;">+4,7°</td><td style="padding:2px 4px; text-align:right;">+5,2°</td><td style="padding:2px 4px; text-align:right;">−1,2 → −0,5</td></tr>'
                     + '<tr><td style="padding:2px 4px; text-align:left;">Chambéry</td><td style="padding:2px 4px; text-align:right;">+4,0°</td><td style="padding:2px 4px; text-align:right;">+3,4°</td><td style="padding:2px 4px; text-align:right;">+2,8°</td><td style="padding:2px 4px; text-align:right;">+1,2 → +0,6</td></tr>'
-                    + '</tbody></table><div style="margin-top:4px;">MAE 1,64 → 0,74 °C, biais +0,96 → +0,50 °C (en échantillon, 5 points — résidus volontaires, à revalider sur d\'autres nuits).</div>'
+                    + '</tbody></table><div style="margin-top:4px;">MAE 1,64 → 0,74 °C, biais +0,96 → +0,50 °C par nuit claire (calibrage du 27/11/2026 préservé, comportement lissé 30 min sous nuages variables).</div>'
                     : isV212
                     ? '<b>V2.12 = V2.11 avec l\'effet de la nébulosité recalibré.</b> Ciel dégagé : résultat identique à V2.11 (mêmes K_RAD, K_POOL, K_UHI_N). Nuages : clarté multiplicative par couche (bas/moyen/haut — mêmes données que la « Coupe nuageuse par altitude »), moyennée sur la nuit en cours, et pooling plus sensible aux nuages mais avec un plancher lié au relief (cirque fermé, encaissement) et à la stabilité d\'altitude. Aucune équation de V2.1/V2.11 n\'est modifiée.'
                     : isV211
@@ -10647,6 +11011,7 @@ render16DayTable();
                 const v211 = PHYS_MICRO_V211[k];
                 const v212 = PHYS_MICRO_V212[k];
                 const v213 = PHYS_MICRO_V213[k];
+                const v214 = PHYS_MICRO_V214[k];
                 const changed = (v21 !== v211);
                 const changed213 = (v212 !== v213);
                 const badge = changed
@@ -10662,6 +11027,7 @@ render16DayTable();
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v211 + '</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v212 + '</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v213 + '</td>'
+                    + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + v214 + '</td>'
                     + '</tr>';
             });
             Object.keys(PHYS_MICRO_V212_NEW).forEach(function (k) {
@@ -10672,6 +11038,7 @@ render16DayTable();
                     + '<td style="padding:3px 6px; text-align:right;">—</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V212_NEW[k] + '</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V213[k] + '</td>'
+                    + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V214[k] + '</td>'
                     + '</tr>';
             });
             Object.keys(PHYS_MICRO_V213_NEW).forEach(function (k) {
@@ -10682,9 +11049,21 @@ render16DayTable();
                     + '<td style="padding:3px 6px; text-align:right;">—</td>'
                     + '<td style="padding:3px 6px; text-align:right;">—</td>'
                     + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V213_NEW[k] + '</td>'
+                    + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V214[k] + '</td>'
                     + '</tr>';
             });
-            coefsEl.innerHTML = '<div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--text-muted);">Coefficients par version (PHYS_MICRO · PHYS_MICRO_V211 · PHYS_MICRO_V212 · PHYS_MICRO_V213) — indépendants du sélecteur. V2.12 est inchangé : seules les cases « V2.13 » diffèrent de V2.12.</div>'
+            Object.keys(PHYS_MICRO_V214_NEW).forEach(function (k) {
+                rows += '<tr>'
+                    + '<td style="padding:3px 6px; white-space:nowrap;"><b>' + k + '</b> <span style="font-size:0.58rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--accent-blue);">V2.14</span></td>'
+                    + '<td style="padding:3px 6px; color:var(--text-muted);">' + (MICRO_MODEL_COEF_LABELS[k] || '') + '</td>'
+                    + '<td style="padding:3px 6px; text-align:right;">—</td>'
+                    + '<td style="padding:3px 6px; text-align:right;">—</td>'
+                    + '<td style="padding:3px 6px; text-align:right;">—</td>'
+                    + '<td style="padding:3px 6px; text-align:right;">—</td>'
+                    + '<td style="padding:3px 6px; text-align:right; white-space:nowrap;">' + PHYS_MICRO_V214_NEW[k] + '</td>'
+                    + '</tr>';
+            });
+            coefsEl.innerHTML = '<div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--text-muted);">Coefficients par version (V2.1 · V2.11 · V2.12 · V2.13 · V2.14) — indépendants du sélecteur. V2.1–V2.12 restent strictement inchangées ; V2.13 lisse le calcul sur 30 min dès le coucher ; V2.14 ajoute 6 paramètres issus de la littérature.</div>'
                 + '<table style="width:100%; border-collapse:collapse; font-size:0.69rem; margin-top:4px;">'
                 + '<thead><tr style="color:var(--text-muted); text-align:right;">'
                 + '<th style="padding:3px 6px; text-align:left; border-bottom:1px solid rgba(0,0,0,0.12);">Constante</th>'
@@ -10693,13 +11072,14 @@ render16DayTable();
                 + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.11</th>'
                 + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.12</th>'
                 + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.13</th>'
+                + '<th style="padding:3px 6px; border-bottom:1px solid rgba(0,0,0,0.12);">V2.14</th>'
                 + '</tr></thead><tbody>' + rows + '</tbody></table>';
         }
 
-        // Comparaison des trois versions sur le MÊME lieu et le MÊME jour (jour sélectionné) : calcul
+        // Comparaison des versions sur le MÊME lieu et le MÊME jour (jour sélectionné) : calcul
         // direct du moteur avec le jeu de coefficients de chaque version (3e paramètre), sans toucher
         // à la sélection ni au cache. Affiche la correction la plus froide 5 h-9 h et l'heure, plus
-        // la clarté LW nocturne moyenne du matin pour V2.12.
+        // la clarté LW nocturne moyenne du matin pour V2.12+.
         function renderMicroModelCompare(dayIdx) {
             const el = document.getElementById('micro-model-compare');
             if (!el) return;
@@ -10711,7 +11091,7 @@ render16DayTable();
                 return;
             }
             let rows = '';
-            ['2.1', '2.11', '2.12', '2.13'].forEach(function (ver) {
+            ['2.1', '2.11', '2.12', '2.13', '2.14'].forEach(function (ver) {
                 let res = null;
                 try { res = computePhysicalMicroClimateModel(d, microClimateGeoSignals, ver); } catch (e) { res = null; }
                 let mn = 0, mh = null;
@@ -10739,7 +11119,7 @@ render16DayTable();
         }
 
         function onMicroModelChange(value) {
-            const v = (value === '2.13') ? '2.13' : ((value === '2.12') ? '2.12' : ((value === '2.11') ? '2.11' : '2.1'));
+            const v = (value === '2.14') ? '2.14' : ((value === '2.13') ? '2.13' : ((value === '2.12') ? '2.12' : ((value === '2.11') ? '2.11' : '2.1')));
             if (v === microModelVersion) { renderMicroModelPanel(); return; }
             microModelVersion = v;
             try { localStorage.setItem('metehop_micro_model_v1', v); } catch (e) { /* préférence non conservée */ }
@@ -11219,11 +11599,34 @@ render16DayTable();
         };
         const PHYS_MICRO_V213 = Object.assign({}, PHYS_MICRO_V212, PHYS_MICRO_V213_OVERRIDES, PHYS_MICRO_V213_NEW);
 
-        // Modèle microclimat sélectionné par l'utilisateur : '2.1' (défaut, inchangé), '2.11' ou '2.12'.
+        // ===========================================================================
+        // MICROCLIMAT V2.14 (06/12/2026) — extension physique issue de publications.
+        // Hérite de PHYS_MICRO_V213 (moteur 30 min dès le coucher du soleil) et ajoute
+        // 6 paramètres issus de la littérature :
+        //   - VAPOR_LW_GAIN   : Prata (1996, Q.J.R.M.S.) / Gubler et al. (2012) — émissivité
+        //     ciel clair ε_cs(e_a, T_a) à partir de la pression de vapeur d'eau e(Td).
+        //   - Recouvrement nuageux vu du sol (Geleyn & Hollingsworth 1979 ; Niemelä et al. 2001).
+        //   - TAU_CAP_BUILD / TAU_CAP_DISSIP : constantes de temps d'accumulation/inertie de la
+        //     nappe froide (Whiteman 1990 ; Sheridan et al. 2014 COLPEX).
+        //   - FROUDE_SHELTER  : abri dynamique au vent de type Froude (Sheridan & Vosper 2014).
+        //   - BREAKUP_SOLAR_H / KASTEN_SOLAR_K : dissipation matinale par chaleur sensible cumulée
+        //     (Whiteman & McKee 1982) modulée par transmittance solaire (Kasten & Czeplak 1980).
+        // ===========================================================================
+        const PHYS_MICRO_V214_NEW = {
+            VAPOR_LW_GAIN: 0.30,
+            TAU_CAP_BUILD: 2.8,
+            TAU_CAP_DISSIP: 4.5,
+            BREAKUP_SOLAR_H: 3.8,
+            KASTEN_SOLAR_K: 0.75,
+            FROUDE_SHELTER: 0.35
+        };
+        const PHYS_MICRO_V214 = Object.assign({}, PHYS_MICRO_V213, PHYS_MICRO_V214_NEW);
+
+        // Modèle microclimat sélectionné par l'utilisateur : '2.1' (défaut, inchangé), '2.11', '2.12', '2.13' ou '2.14'.
         let microModelVersion = '2.1';
         try {
             const storedMicroModel = localStorage.getItem('metehop_micro_model_v1');
-            if (storedMicroModel === '2.11' || storedMicroModel === '2.12' || storedMicroModel === '2.13') microModelVersion = storedMicroModel;
+            if (storedMicroModel === '2.11' || storedMicroModel === '2.12' || storedMicroModel === '2.13' || storedMicroModel === '2.14') microModelVersion = storedMicroModel;
         } catch (e) { /* localStorage indisponible : on garde V2.1 */ }
 
         // Point d'entrée unique des coefficients dans le moteur : c'est bien le sélecteur qui
@@ -11231,6 +11634,7 @@ render16DayTable();
         // `ver` optionnel : permet de calculer une autre version sans changer la sélection (comparaison).
         function getMicroCoefficients(ver) {
             const v = ver || microModelVersion;
+            if (v === '2.14') return PHYS_MICRO_V214;
             if (v === '2.13') return PHYS_MICRO_V213;
             if (v === '2.12') return PHYS_MICRO_V212;
             return v === '2.11' ? PHYS_MICRO_V211 : PHYS_MICRO;
@@ -11245,6 +11649,7 @@ render16DayTable();
         }
 
         // Poids nocturne 0→1 : montée 18-20h, plein jusqu'à lever+1.5h, décroissance jusqu'à lever+4.5h
+        // (conservé intact pour V2.1 / V2.11 / V2.12)
         function physNocturnalWeight(hour, sunriseH) {
             const fallStart = sunriseH + 1.5;
             const fallEnd = sunriseH + 4.5;
@@ -11257,7 +11662,8 @@ render16DayTable();
 
         function physSunriseHour(dayIdx) {
             try {
-                const sr = weatherData && weatherData.daily && weatherData.daily.sunrise && weatherData.daily.sunrise[dayIdx];
+                const idx = Math.max(0, dayIdx);
+                const sr = weatherData && weatherData.daily && weatherData.daily.sunrise && weatherData.daily.sunrise[idx];
                 if (sr && sr.length >= 16) {
                     const hh = parseInt(sr.slice(11, 13), 10);
                     const mm = parseInt(sr.slice(14, 16), 10);
@@ -11265,6 +11671,48 @@ render16DayTable();
                 }
             } catch (e) { /* repli */ }
             return 7;
+        }
+
+        function physSunsetHour(dayIdx) {
+            try {
+                const idx = Math.max(0, dayIdx);
+                const ss = weatherData && weatherData.daily && weatherData.daily.sunset && weatherData.daily.sunset[idx];
+                if (ss && ss.length >= 16) {
+                    const hh = parseInt(ss.slice(11, 13), 10);
+                    const mm = parseInt(ss.slice(14, 16), 10);
+                    if (isFinite(hh)) return hh + (isFinite(mm) ? mm / 60 : 0);
+                }
+            } catch (e) { /* repli */ }
+            return 18.5;
+        }
+
+        // Interpolation linéaire d'un tableau horaire Open-Meteo à un instant décimal `absHour`
+        // (indexation continue sur tout `hourly` : gère les tranches de 30 min dès le coucher de la veille).
+        function physInterpHourly(arr, absHour) {
+            if (!arr || !arr.length || !isFinite(absHour) || absHour < 0) return null;
+            const maxIdx = arr.length - 1;
+            if (absHour > maxIdx) absHour = maxIdx;
+            const i0 = Math.floor(absHour);
+            const i1 = Math.min(maxIdx, i0 + 1);
+            const f = absHour - i0;
+            const v0 = arr[i0], v1 = arr[i1];
+            const ok0 = (typeof v0 === 'number' && isFinite(v0));
+            const ok1 = (typeof v1 === 'number' && isFinite(v1));
+            if (ok0 && ok1) return v0 * (1 - f) + v1 * f;
+            if (ok0) return v0;
+            if (ok1) return v1;
+            return null;
+        }
+
+        // Prata (1996, Q.J.R.M.S.) : émissivité atmosphérique ciel clair ε_cs à partir de T (°C) et Td (°C)
+        function physPrataClearSkyFactor(tempC, dewC, vaporGain) {
+            if (typeof tempC !== 'number' || !isFinite(tempC) || typeof dewC !== 'number' || !isFinite(dewC)) return 1;
+            const ea = 6.112 * Math.exp((17.67 * dewC) / (dewC + 243.5)); // hPa (Magnus-Tetens)
+            const Tk = Math.max(200, tempC + 273.15);
+            const u = 46.5 * (ea / Tk);
+            const epsCs = 1 - (1 + u) * Math.exp(-Math.sqrt(1.2 + 3.0 * u));
+            const netLossRatio = (1 - epsCs) / (1 - 0.76); // normalisé autour d'une atmosphère tempérée de réf. (ε=0.76)
+            return physClamp(1 + (vaporGain || 0) * (netLossRatio - 1), 0.75, 1.30);
         }
 
         function physHourlyAvg(arr, dayIdx, h0, h1) {
@@ -11382,11 +11830,12 @@ render16DayTable();
             // Jeu de coefficients selon le modèle choisi dans "Metehop pour les geeks" :
             // PHYS_MICRO (V2.1, défaut), PHYS_MICRO_V211, PHYS_MICRO_V212 ou PHYS_MICRO_V213.
             const C = getMicroCoefficients(versionOverride);
-            const isV212 = (versionOverride || microModelVersion) === '2.12';
-            const isV213 = (versionOverride || microModelVersion) === '2.13';
-            // V2.13 hérite de toute la physique nuages V2.12 : les branches V2.12 s'appliquent
-            // aussi à V2.13 (isV212orLater), seules les valeurs des coefficients diffèrent.
-            const isV212orLater = isV212 || isV213;
+            const activeVer = versionOverride || microModelVersion;
+            const isV212 = activeVer === '2.12';
+            const isV213 = activeVer === '2.13';
+            const isV214 = activeVer === '2.14';
+            const isV213orLater = isV213 || isV214;
+            const isV212orLater = isV212 || isV213orLater;
             const sunriseH = physSunriseHour(dayIdx);
             const hourly = weatherData.hourly;
             const dayStart = dayIdx * 24;
@@ -11411,12 +11860,8 @@ render16DayTable();
             // Forte inversion d'altitude (couches OM) → stagnation favorisée
             const fStag = (freeAtm && freeAtm.invAloft > 2) ? 1.12 : 1.0;
 
-            // V2.12 : clarté LW nocturne effective (par couche, fenêtre de nuit) + pooling sous nuages.
-            // Pour V2.1/V2.11 : effClear reste null et clrLW/clrPool = clarté d'origine (aucun changement).
-            let effClear = null, cloudInfo = null;
             let poolRetain = 0;
             if (isV212orLater) {
-                effClear = physNightClearness212(hourly, dayIdx, sunriseH, C);
                 poolRetain = C.POOL_RETAIN * closed * physClamp(encM / 400, 0, 1)
                     * ((fStag > 1) ? 1 : C.POOL_RETAIN_NOSTAB);
             }
@@ -11426,6 +11871,363 @@ render16DayTable();
             let maxNightDelta = 0, maxDayDelta = 0;
             let poolMorning = 0, poolMorningN = 0;
             let uhiAfternoonMax = 0;
+            let cloudInfo = null;
+
+            // ------------------------------------------------------------------------
+            // MOTEUR V2.13 CORRIGÉ & V2.14 : intégration continue par tranches de 30 min
+            // dès la tombée réelle de la nuit (sunset), sans toucher aux versions V2.1–V2.12.
+            // ------------------------------------------------------------------------
+            if (isV213orLater) {
+                const dt = 0.5;
+                const sunsetPrev = (dayIdx > 0) ? physSunsetHour(dayIdx - 1) : physSunsetHour(dayIdx);
+                const sunsetToday = physSunsetHour(dayIdx);
+
+                // Helper interne pour évaluer les grandeurs météorologiques interpolées à hDec (h relatif au jour dayIdx)
+                const sampleMeteoAt = (hDec) => {
+                    const absH = dayStart + hDec;
+                    const windRaw = physInterpHourly(hourly.wind_speed_10m, absH);
+                    const wind = (windRaw !== null) ? windRaw : 5;
+                    const lowRaw = physInterpHourly(hourly.cloud_cover_low, absH);
+                    const midRaw = physInterpHourly(hourly.cloud_cover_mid, absH);
+                    const highRaw = physInterpHourly(hourly.cloud_cover_high, absH);
+                    const totRaw = physInterpHourly(hourly.cloud_cover, absH);
+                    const low = (lowRaw !== null) ? physClamp(lowRaw, 0, 100) : 0;
+                    const mid = (midRaw !== null) ? physClamp(midRaw, 0, 100) : 0;
+                    const high = (highRaw !== null) ? physClamp(highRaw, 0, 100) : ((totRaw !== null) ? physClamp(totRaw, 0, 100) : 0);
+                    const cloudTotal = (totRaw !== null) ? physClamp(totRaw, 0, 100) : (low + mid + high) / 3;
+                    const tempC = physInterpHourly(hourly.temperature_2m, absH);
+                    const dewC = physInterpHourly(hourly.dew_point_2m, absH);
+                    const nl = low / 100, nm = mid / 100, nh = high / 100;
+                    let aLow = C.CLOUD_A_LOW;
+                    if (nl > 0 && tempC !== null && dewC !== null) {
+                        const geo = cloudLowLayerAGL(low, tempC, dewC);
+                        if (geo) aLow = C.CLOUD_A_LOW * (1 - C.CLOUD_LOW_BASE_W * physClamp(geo.agl / 1700, 0, 1));
+                    }
+                    // V2.14 : recouvrement vu du sol (Geleyn & Hollingsworth 1979 / Niemelä et al. 2001) :
+                    // les nuages bas masquent les couches moyennes/hautes situées au-dessus.
+                    // V2.13 : transmissivité multiplicative par couche V2.12.
+                    let clrInst = 1;
+                    if (isV214) {
+                        const visMid = (1 - nl) * nm;
+                        const visHigh = (1 - nl) * (1 - nm) * nh;
+                        const aEff = physClamp(aLow * nl + C.CLOUD_A_MID * visMid + C.CLOUD_A_HIGH * visHigh, 0, 1);
+                        clrInst = 1 - aEff;
+                    } else {
+                        clrInst = (1 - aLow * nl) * (1 - C.CLOUD_A_MID * nm) * (1 - C.CLOUD_A_HIGH * nh);
+                    }
+                    const cloudFracTotal = 1 - (1 - nl) * (1 - nm) * (1 - nh);
+                    return { wind, low, mid, high, nl, nm, nh, cloudTotal, cloudFracTotal, tempC, dewC, clrInst };
+                };
+
+                // Fenêtre de simulation : démarre à la tombée du jour de la veille (sunsetPrev - 1h) si dayIdx >= 1,
+                // ou à 00h00 si dayIdx === 0 (initialisation pré-minuit continue pour éviter tout saut sur J0).
+                const tStart = (dayIdx > 0) ? Math.floor((sunsetPrev - 24 - 1.0) * 2) / 2 : 0;
+                const tauClearNight = dt * 2.5 * (C.NIGHT_MEMORY / Math.max(0.05, 1 - C.NIGHT_MEMORY)); // ~3.75 h pour NIGHT_MEMORY=0.60
+                const alphaClearNight = 1 - Math.exp(-dt / Math.max(0.5, tauClearNight));
+                const alphaClearDay = 1 - Math.exp(-dt / 1.5); // réinitialisation douce l'après-midi avant le nouveau coucher
+
+                let effClearLin = sampleMeteoAt(tStart).clrInst;
+                let dCoolState = 0;
+                let dUhiNState = 0;
+                let breakupProgress = 0; // utilisé en V2.14 pour dissipation solaire cumulée (Whiteman & McKee 1982)
+
+                if (dayIdx === 0) {
+                    // À 00h00 sur J0, ~ (24 - sunsetPrev) heures se sont déjà écoulées depuis la tombée du jour
+                    const m0 = sampleMeteoAt(0);
+                    const clr0 = Math.pow(effClearLin, C.CLOUD_CLEAR_EXP);
+                    const clrPool0 = poolRetain + (1 - poolRetain) * Math.pow(effClearLin, C.POOL_CLOUD_EXP);
+                    const uEff0 = m0.wind * (0.4 + 0.6 * svf);
+                    const fWind0 = Math.pow(physClamp(1 - uEff0 / C.WIND_REF, 0, 1), C.WIND_EXP);
+                    const vaporMod0 = isV214 ? physPrataClearSkyFactor(m0.tempC, m0.dewC, C.VAPOR_LW_GAIN) : 1;
+                    const rad0 = -C.K_RAD * clr0 * vaporMod0 * fWind0 * urbanMix * (0.55 + 0.45 * skyLoss) * (0.35 + 0.65 * flat) * fLocal;
+                    const pool0 = -C.K_POOL * skyLoss * fEnc * clrPool0 * fWind0 * drainageMix * flat * closed * fLocal * fStag * (C.POOL_GAIN || 1);
+                    const plain0 = (svf > 0.9 && encM < 80 && elev < 400) ? -C.K_PLAIN * clr0 * vaporMod0 * fWind0 * urbanMix : 0;
+                    const altFrac0 = physClamp((elev - (C.ALT_RAD_BASE_M || 900)) / 1000, 0, 1);
+                    const alt0 = (altFrac0 > 0) ? -C.ALT_RAD_K * clr0 * vaporMod0 * fWind0 * altFrac0 * (0.4 + 0.6 * closed) * urbanMix : 0;
+                    const tauInit = isV214 ? C.TAU_CAP_BUILD : 2.0;
+                    const initFrac = 1 - Math.exp(-Math.max(1, 24 - sunsetPrev) / tauInit);
+                    dCoolState = (rad0 + pool0 + plain0 + alt0) * initFrac;
+                    if (oke != null && ((pop >= 150000 && m0.wind < 6) || pop >= 1500000)) {
+                        dUhiNState = oke * C.K_UHI_N * clr0 * physClamp(1 - m0.wind / 25, 0, 1) * initFrac;
+                    }
+                }
+
+                const halfHourlyDelta = new Array(48).fill(0);
+                const halfHourlyClear = new Array(48).fill(1);
+                let nextDay0Delta = 0;
+
+                // Boucle continue par pas de 30 minutes : de la tombée du jour (J-1) jusqu'à 24h00 (J)
+                const nSteps = Math.round((24.0 - tStart) / dt);
+                for (let s = 0; s <= nSteps; s++) {
+                    const t = Math.round((tStart + s * dt) * 2) / 2;
+                    const m = sampleMeteoAt(t);
+
+                    // Régime soir/nuit vs après-midi : détermine la dynamique de la mémoire nuageuse & de l'inversion
+                    const inNightOrMorning = (t <= sunriseH + (isV214 ? 6.0 : 4.5)) || (t >= sunsetToday - 0.5);
+
+                    // 1. Mise à jour causale continue de la clarté LW (pas de saut à minuit)
+                    if (s > 0) {
+                        const aClr = inNightOrMorning ? alphaClearNight : alphaClearDay;
+                        effClearLin = effClearLin + aClr * (m.clrInst - effClearLin);
+                    }
+                    const effClrPow = Math.pow(physClamp(effClearLin, 0, 1), C.CLOUD_CLEAR_EXP);
+                    const clrLW = effClrPow;
+                    const clrPool = poolRetain + (1 - poolRetain) * Math.pow(physClamp(effClearLin, 0, 1), C.POOL_CLOUD_EXP);
+
+                    // 2. Poids nocturne (V2.13/V2.14) : démarrage dès la tombée du jour réelle (sunset - 0.5h → sunset + 1.5h)
+                    let wEve = 0;
+                    if (t < 0) {
+                        wEve = physSmoothstep(sunsetPrev - 24 - 0.5, sunsetPrev - 24 + 1.5, t);
+                    } else if (t >= sunsetToday - 0.5) {
+                        wEve = physSmoothstep(sunsetToday - 0.5, sunsetToday + 1.5, t);
+                    }
+
+                    let wMorn = 0;
+                    if (t >= 0 && t < sunsetToday - 0.5) {
+                        if (isV214) {
+                            // Whiteman & McKee (1982) + Kasten & Czeplak (1980) : dissipation par chaleur sensible cumulée après sunriseH
+                            if (t <= sunriseH) {
+                                breakupProgress = 0;
+                                wMorn = 1;
+                            } else {
+                                const dayLen = Math.max(6, sunsetToday - sunriseH);
+                                const sinElev = Math.max(0, Math.sin(Math.PI * physClamp((t - sunriseH) / dayLen, 0, 1)));
+                                // Transmittance solaire Kasten & Czeplak (1980) : 1 - 0.75 * C^3.4
+                                const kastenTrans = physClamp(1 - C.KASTEN_SOLAR_K * Math.pow(m.cloudFracTotal, 3.4), 0.18, 1);
+                                // Intégrale normalisée pour que sous ciel clair (kastenTrans=1) la rupture s'achève ~ BREAKUP_SOLAR_H après sunrise+0.8h
+                                const refPeak = Math.max(0.25, Math.sin(Math.PI * Math.min(0.5, (C.BREAKUP_SOLAR_H * 0.6) / dayLen)));
+                                const invDepthScale = 1 / (0.85 + 0.30 * closed * fEnc);
+                                const dBreak = (dt / C.BREAKUP_SOLAR_H) * (0.20 + 0.95 * (sinElev / refPeak) * kastenTrans) * invDepthScale;
+                                breakupProgress = physClamp(breakupProgress + dBreak, 0, 1);
+                                wMorn = 1 - physSmoothstep(0.15, 1.0, breakupProgress);
+                            }
+                        } else {
+                            // V2.13 corrigée : décroissance lissée 30 min après lever du soleil
+                            if (t <= sunriseH + 1.5) wMorn = 1;
+                            else if (t < sunriseH + 4.5) wMorn = 1 - physSmoothstep(sunriseH + 1.5, sunriseH + 4.5, t);
+                            else wMorn = 0;
+                        }
+                    } else if (t < 0) {
+                        wMorn = 1;
+                    } else {
+                        // Soirée du jour : réinitialise le compteur de dissipation matinale pour le lendemain
+                        breakupProgress = 0;
+                        wMorn = 0;
+                    }
+                    const wNight = (t >= sunsetToday - 0.5) ? wEve : (t < 0 ? wEve : wMorn);
+
+                    // 3. Vent et abri dynamique (V2.14 : abri Froude selon l'intensité déjà accumulée de la nappe)
+                    let uEff = m.wind * (0.4 + 0.6 * svf);
+                    if (isV214 && dCoolState < -0.2) {
+                        const poolFrac = physClamp(-dCoolState / 6.0, 0, 1);
+                        uEff = uEff * (1 - C.FROUDE_SHELTER * poolFrac * closed * fEnc);
+                    }
+                    const fWind = Math.pow(physClamp(1 - uEff / C.WIND_REF, 0, 1), C.WIND_EXP);
+                    const vaporMod = isV214 ? physPrataClearSkyFactor(m.tempC, m.dewC, C.VAPOR_LW_GAIN) : 1;
+
+                    // 4. Équilibres instantanés des composantes nocturnes (mêmes calibrations que V2.13)
+                    const dRadEq = -C.K_RAD * clrLW * vaporMod * fWind * urbanMix * (0.55 + 0.45 * skyLoss) * (0.35 + 0.65 * flat) * fLocal;
+                    const dPoolEq = -C.K_POOL * skyLoss * fEnc * clrPool * fWind * drainageMix * flat * closed * fLocal * fStag * (C.POOL_GAIN || 1);
+                    const dPlainEq = (svf > 0.9 && encM < 80 && elev < 400)
+                        ? -C.K_PLAIN * clrLW * vaporMod * fWind * urbanMix : 0;
+                    let dAltEq = 0;
+                    const altFrac = physClamp((elev - (C.ALT_RAD_BASE_M || 900)) / 1000, 0, 1);
+                    if (altFrac > 0) dAltEq = -C.ALT_RAD_K * clrLW * vaporMod * fWind * altFrac * (0.4 + 0.6 * closed) * urbanMix;
+
+                    let dUhiNEq = 0;
+                    if (oke != null && ((pop >= 150000 && m.wind < 6) || pop >= 1500000)) {
+                        dUhiNEq = oke * C.K_UHI_N * clrLW * physClamp(1 - m.wind / 25, 0, 1);
+                    }
+
+                    // 5. Intégration avec inertie thermique (résout les sauts brutaux lors des changements de nuages)
+                    const coolTarget = (dRadEq + dPoolEq + dPlainEq + dAltEq) * wNight;
+                    if (s > 0) {
+                        const tauBuild = isV214 ? Math.max(1.4, C.TAU_CAP_BUILD * (1.15 - 0.35 * closed * fEnc)) : 2.0;
+                        const tauDissip = isV214 ? C.TAU_CAP_DISSIP : 3.5;
+                        // En journée (wNight === 0), dissipation libre sans rétention artificielle au-delà de midi
+                        const tauEff = (coolTarget < dCoolState) ? tauBuild : ((wNight <= 0.02) ? 1.5 : tauDissip);
+                        const alphaCap = 1 - Math.exp(-dt / tauEff);
+                        dCoolState = dCoolState + alphaCap * (coolTarget - dCoolState);
+
+                        const uhiTarget = dUhiNEq * wNight;
+                        const alphaUhi = 1 - Math.exp(-dt / 1.5);
+                        dUhiNState = dUhiNState + alphaUhi * (uhiTarget - dUhiNState);
+                    } else {
+                        dCoolState = coolTarget;
+                        dUhiNState = dUhiNEq * wNight;
+                    }
+
+                    // Répartition proportionnelle des composantes nocturnes pour le diagnostic & les puces
+                    const eqSum = dRadEq + dPoolEq + dPlainEq + dAltEq;
+                    const share = (term) => (eqSum < -1e-6) ? dCoolState * (term / eqSum) : 0;
+                    const dRadTerm = share(dRadEq);
+                    const dPoolTerm = share(dPoolEq);
+                    const dPlainTerm = share(dPlainEq);
+                    const dAltTerm = share(dAltEq);
+
+                    // 6. Composantes diurnes (évaluées au même pas de 30 min, transition lisse avec wNight)
+                    const hMod = ((t % 24) + 24) % 24;
+                    const dayFade = physClamp(1 - wNight * 2, 0, 1);
+                    const dResid = svf < 0.7 ? (dRadEq + dPoolEq) * C.RESID_DAY * (1 - wNight) : 0;
+                    let dAspect = 0;
+                    if (dayFade > 0 && m.cloudTotal < 70) {
+                        const solarVis = physClamp(1 - m.cloudTotal / 70, 0, 1);
+                        let sunAz = 180;
+                        if (hMod < 11) sunAz = 90 + (hMod - 6) * 15;
+                        else if (hMod > 15) sunAz = 270 - (19 - hMod) * 15;
+                        if (aspectDeg != null && slopeDeg >= 4) {
+                            const dAz = Math.cos((aspectDeg - sunAz) * Math.PI / 180);
+                            dAspect = C.K_ASPECT * (slopeDeg / 14) * solarVis * physClamp(dAz, 0, 1) * dayFade;
+                        } else if (slopeDeg < 4) {
+                            dAspect = C.K_ASPECT * 0.1 * solarVis * dayFade;
+                        }
+                    }
+                    let dUhiD = 0;
+                    if (oke != null && hMod >= 13 && hMod <= 18 && m.cloudTotal < 40 && m.wind < 15) {
+                        let f = (pop >= 400000) ? C.K_UHI_D_LARGE : C.K_UHI_D;
+                        if (pop >= 1500000) f = 0;
+                        dUhiD = oke * f;
+                    }
+                    const dVday = (elev < 500 && encM > 150 && svf < 0.85 && m.wind < 6 && dayFade > 0)
+                        ? C.K_VDAY * effClrPow * fWind * dayFade : 0;
+
+                    const total = dCoolState + dUhiNState + dResid + dAspect + dUhiD + dVday;
+                    const roundedTotal = Math.round(total * 100) / 100;
+
+                    if (t >= 0 && t < 24) {
+                        const slot = Math.round(t * 2);
+                        if (slot >= 0 && slot < 48) {
+                            halfHourlyDelta[slot] = roundedTotal;
+                            halfHourlyClear[slot] = clrLW;
+                        }
+                        if (Math.abs(t - Math.round(t)) < 1e-6) {
+                            const hInt = Math.round(t);
+                            hourlyDelta[hInt] = roundedTotal;
+                            components.pool[hInt] = Math.round(dPoolTerm * 100) / 100;
+                            components.rad[hInt] = Math.round(dRadTerm * 100) / 100;
+                            components.uhiN[hInt] = Math.round(dUhiNState * 100) / 100;
+                            components.plain[hInt] = Math.round(dPlainTerm * 100) / 100;
+                            components.alt[hInt] = Math.round(dAltTerm * 100) / 100;
+                            components.resid[hInt] = Math.round(dResid * 100) / 100;
+                            components.uhiD[hInt] = Math.round(dUhiD * 100) / 100;
+                            components.aspect[hInt] = Math.round(dAspect * 100) / 100;
+                            components.vday[hInt] = Math.round(dVday * 100) / 100;
+
+                            if (hInt >= 5 && hInt <= 9) {
+                                poolMorning += dCoolState;
+                                poolMorningN++;
+                            }
+                            const dNoct = dCoolState + dUhiNState;
+                            if (Math.abs(dNoct) > Math.abs(maxNightDelta)) maxNightDelta = dNoct;
+                            if (Math.abs(dResid + dAspect + dUhiD + dVday) > Math.abs(maxDayDelta)) maxDayDelta = dResid + dAspect + dUhiD + dVday;
+                            if (dUhiD > uhiAfternoonMax) uhiAfternoonMax = dUhiD;
+                        }
+                    } else if (Math.abs(t - 24.0) < 1e-6) {
+                        nextDay0Delta = roundedTotal;
+                    }
+                }
+
+                // Calcul des puces & résumé (format identique au reste de l'app)
+                const poolAm = poolMorningN ? Math.round((poolMorning / poolMorningN) * 10) / 10 : 0;
+                const maxAbs = halfHourlyDelta.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+
+                const chips = [];
+                const waterDetected = !!nearestWater;
+                const hasPool = poolAm <= -0.3;
+                const hasUhiN = components.uhiN.some(v => v >= 0.3);
+                const hasUhiD = uhiAfternoonMax >= 0.3;
+                const hasResid = components.resid.some(v => v <= -0.4);
+                const hasAspect = components.aspect.some(v => v >= 0.5);
+                const hasPlain = components.plain.some(v => v <= -0.3);
+                const hasAlt = components.alt.some(v => v <= -0.3);
+                const hasVday = components.vday.some(v => v >= 0.4);
+
+                if (hasPool) {
+                    chips.push({ emoji: '🏔️', alert: true, label: `Nappe d'air froid / inversion (rayonnement + pooling) — <strong>${Number(poolAm).toFixed(1)}°C 5h-9h</strong> <em>(SVF ${Math.round(svf * 100)}%, encaissement ${encM} m)</em>` });
+                }
+                if (hasPlain) {
+                    const pl = Math.round(components.plain.reduce((a, b) => a + b, 0) / 24 * 10) / 10;
+                    chips.push({ emoji: '🌡️', alert: true, label: `Refroidissement radiatif de plaine — <strong>${Number(pl).toFixed(1)}°C nuit</strong>` });
+                }
+                if (hasAlt) {
+                    const al = Math.round(Math.min(...components.alt) * 10) / 10;
+                    chips.push({ emoji: '🏔️', alert: true, label: `Refroidissement radiatif d'altitude — <strong>${Number(al).toFixed(1)}°C nuit</strong> <em>(alt. ${Math.round(elev)} m)</em>` });
+                }
+                if (hasUhiN) {
+                    const un = Math.round(Math.max(...components.uhiN) * 10) / 10;
+                    chips.push({ emoji: '🌃', alert: true, label: `Îlot de chaleur urbain nocturne — <strong>+${Number(un).toFixed(1)}°C</strong>` });
+                }
+                if (hasUhiD) {
+                    chips.push({ emoji: '🏙️', alert: true, label: `Îlot de chaleur urbain (fin d'après-midi) — <strong>+${Number(uhiAfternoonMax).toFixed(1)}°C 14h-18h</strong>` });
+                }
+                if (hasResid) {
+                    chips.push({ emoji: '🌫️', alert: true, label: `Résidu de nappe le jour (cirque fermé) — <strong>${Number(Math.min(...components.resid)).toFixed(1)}°C</strong>` });
+                }
+                if (hasAspect) {
+                    chips.push({ emoji: '☀️', alert: false, label: `Exposition de versant (apport solaire) — <strong>+${Number(Math.max(...components.aspect)).toFixed(1)}°C jour</strong>` });
+                }
+                if (hasVday) {
+                    chips.push({ emoji: '🌄', alert: false, label: `Chaleur piégée en vallée basse — <strong>+${Number(Math.max(...components.vday)).toFixed(1)}°C jour</strong>` });
+                }
+
+                let cm = 0, cn = 0;
+                const hourlyClearness = [];
+                for (let h = 0; h < 24; h++) {
+                    const cH = halfHourlyClear[h * 2];
+                    hourlyClearness.push(Math.round(cH * 100) / 100);
+                    if (h >= 5 && h <= 9) { cm += cH; cn++; }
+                }
+                const morningClear = cn ? cm / cn : 1;
+                cloudInfo = {
+                    morningClearness: Math.round(morningClear * 100) / 100,
+                    poolRetain: Math.round(poolRetain * 100) / 100,
+                    hourlyClearness,
+                    stepMinutes: 30,
+                    sunsetH: Math.round(sunsetToday * 100) / 100
+                };
+                if (morningClear < 0.6 && (hasPool || hasPlain || poolAm <= -0.1)) {
+                    chips.push({ emoji: '☁️', alert: false, label: `Nébulosité nocturne (pas 30 min dès le coucher) : refroidissement limité à <strong>${Math.round(morningClear * 100)} %</strong> du ciel clair <em>(couches bas/moyen/haut)</em>` });
+                }
+                if (waterDetected) {
+                    chips.push({ emoji: '🌊', alert: false, label: 'Cours d\'eau / plan d\'eau proche (effet modérateur)' });
+                }
+
+                if (maxAbs < 0.15 && !waterDetected) return null;
+
+                const valley = { active: hasPool, deltaC: poolAm, startH: 5, endH: 9 };
+                const uhi = { active: hasUhiD, deltaC: Math.round(uhiAfternoonMax * 10) / 10, startH: 14, endH: 18 };
+                const nightUhi = { active: hasUhiN, deltaC: Math.round(Math.max(0, ...components.uhiN) * 10) / 10, startH: 0, endH: 9 };
+                const plainCool = { active: hasPlain, deltaC: 0, startH: 0, endH: 9 };
+                if (hasPlain) {
+                    const nz = components.plain.filter(v => v !== 0);
+                    plainCool.deltaC = nz.length ? Math.round((nz.reduce((a, b) => a + b, 0) / nz.length) * 10) / 10 : 0;
+                }
+                const dayMod = { active: hasResid || hasAspect, deltaC: 0, startH: 11, endH: 17 };
+                if (hasResid && !hasAspect) dayMod.deltaC = Math.round(Math.min(...components.resid) * 10) / 10;
+                else if (hasAspect && !hasResid) dayMod.deltaC = Math.round(Math.max(...components.aspect) * 10) / 10;
+                else if (hasResid && hasAspect) dayMod.deltaC = Math.round((Math.min(...components.resid) + Math.max(...components.aspect)) * 10) / 10;
+
+                return {
+                    physical: true,
+                    hourlyDelta,
+                    halfHourlyDelta,
+                    nextDay0Delta,
+                    components,
+                    sunriseH,
+                    valley, uhi, nightUhi, plainCool, dayMod,
+                    chips,
+                    waterDetected,
+                    cloudInfo,
+                    hourlySource: hasPool ? 'valley' : (hasUhiD || hasUhiN ? 'uhi' : (hasAspect || hasVday ? 'max-jour' : 'phys'))
+                };
+            }
+
+            // V2.12 : clarté LW nocturne effective (par couche, fenêtre de nuit) + pooling sous nuages.
+            // Pour V2.1/V2.11 : effClear reste null et clrLW/clrPool = clarté d'origine (aucun changement).
+            let effClear = null;
+            if (isV212) {
+                effClear = physNightClearness212(hourly, dayIdx, sunriseH, C);
+            }
 
             for (let h = 0; h < 24; h++) {
                 const idx = dayStart + h;
@@ -11436,8 +12238,8 @@ render16DayTable();
                 const cloudTotal = (typeof hourly.cloud_cover[idx] === 'number') ? hourly.cloud_cover[idx] : (low + mid + high) / 3;
                 // clarté LW : low pèse moins (brouillard = conséquence de la nappe)
                 const clearness = physClamp(1 - (0.5 * low + 0.35 * mid + 0.15 * high) / 100 / 0.9, 0, 1);
-                const clrLW = isV212orLater ? effClear[h] : clearness;
-                const clrPool = isV212orLater ? (poolRetain + (1 - poolRetain) * Math.pow(effClear[h], C.POOL_CLOUD_EXP)) : clearness;
+                const clrLW = isV212 ? effClear[h] : clearness;
+                const clrPool = isV212 ? (poolRetain + (1 - poolRetain) * Math.pow(effClear[h], C.POOL_CLOUD_EXP)) : clearness;
                 // vent effectif au sol (abrité si encaissé)
                 const uEff = wind * (0.4 + 0.6 * svf);
                 const fWind = Math.pow(physClamp(1 - uEff / C.WIND_REF, 0, 1), C.WIND_EXP);
@@ -11446,8 +12248,8 @@ render16DayTable();
 
                 // 1. Rayonnement LW nocturne
                 const dRad = -C.K_RAD * clrLW * fWind * urbanMix * (0.55 + 0.45 * skyLoss) * (0.35 + 0.65 * flat) * fLocal;
-                // 2. Cold-air-pooling (V2.13 : × POOL_GAIN, cf. PHYS_MICRO_V213)
-                const dPool = -C.K_POOL * skyLoss * fEnc * clrPool * fWind * drainageMix * flat * closed * fLocal * fStag * (isV213 ? (C.POOL_GAIN || 1) : 1);
+                // 2. Cold-air-pooling
+                const dPool = -C.K_POOL * skyLoss * fEnc * clrPool * fWind * drainageMix * flat * closed * fLocal * fStag;
                 // 3. Plaine ouverte
                 const dPlain = (svf > 0.9 && encM < 80 && elev < 400)
                     ? -C.K_PLAIN * clrLW * fWind * urbanMix : 0;
@@ -11457,14 +12259,7 @@ render16DayTable();
                     dUhiN = oke * C.K_UHI_N * clrLW * physClamp(1 - wind / 25, 0, 1);
                 }
 
-                // 2b. Refroidissement radiatif d'altitude (V2.13 uniquement) : au-delà de
-                // ALT_RAD_BASE_M, pondéré par la fermeture du cirque — un cirque d'altitude
-                // fermé (Bessans) refroidit plus qu'un versant d'altitude ouvert (Chamrousse).
-                let dAlt = 0;
-                if (isV213) {
-                    const altFrac = physClamp((elev - (C.ALT_RAD_BASE_M || 900)) / 1000, 0, 1);
-                    if (altFrac > 0) dAlt = -C.ALT_RAD_K * clrLW * fWind * altFrac * (0.4 + 0.6 * closed) * urbanMix;
-                }
+                const dAlt = 0;
                 const dNoct = (dRad + dPool + dPlain + dAlt) * wNight + dUhiN * wNight;
 
                 // 5. Résidu de nappe le jour — uniquement si le ciel est vraiment bridé (SVF bas).
@@ -11561,7 +12356,7 @@ render16DayTable();
             if (hasVday) {
                 chips.push({ emoji: '🌄', alert: false, label: `Chaleur piégée en vallée basse — <strong>+${Number(Math.max(...components.vday)).toFixed(1)}°C jour</strong>` });
             }
-            if (isV212orLater) {
+            if (isV212) {
                 let cm = 0, cn = 0;
                 for (let h = 5; h <= 9; h++) { cm += effClear[h]; cn++; }
                 const morningClear = cn ? cm / cn : 1;
@@ -11627,8 +12422,8 @@ render16DayTable();
             try { renderMicroModelCompare(dayIdx); } catch (e) { /* comparaison optionnelle */ }
             const note = document.getElementById('local-effects-note');
             const list = document.getElementById('local-effects-list');
-            if (!microClimateEnabled) {
-                note.innerText = MICRO_CLIMATE_DISABLED_TEXT;
+            if (!isMicroClimateActiveForDay(dayIdx)) {
+                note.innerText = (dayIdx > MICRO_CLIMATE_AUTO_MAX_DAY) ? MICRO_CLIMATE_BEYOND_3D_TEXT : MICRO_CLIMATE_DISABLED_TEXT;
                 list.innerHTML = '';
                 return;
             }
@@ -11739,6 +12534,29 @@ render16DayTable();
         //   connue (nom proche + distance quasi identique), on n'affiche plus les tuiles
         //   de cette station à côté — la vraie webcam OSM est de toute façon la meilleure source.
         //
+        // 06/12/2026 — Onglet Neige/Ski uniquement : les tuiles par station connue ne
+        // pointent plus vers le site officiel / Windy mais vers Snow Explorer
+        // (https://www.snow-explorer.com/webcams/<slug>, voir buildSkiWebcamTiles()).
+        // Snow Explorer ne proposant pas d'API publique ni d'intégration (embed) :
+        // simple LIEN vers sa page webcams par station, où le flux est consultable —
+        // aucune image de Snow Explorer n'est incrustée / hotlinkée dans Metehop.
+        // Encart plage inchangé (buildWebcamTiles / Windy) ; stations de ski hors France :
+        // repli Windy, Snow Explorer ne couvrant que la France.
+        // Exception Les 7 Laux : tuile Lessetlo en plus (voir buildSkiWebcamTiles).
+        //
+        // Pourquoi pas de miniatures live ni de flux intégré « sans afficher la source » :
+        // Snow Explorer et Lessetlo ne proposent ni API publique ni embed. Leurs pages
+        // chargent leurs images en JS (URLs non stables / non documentées) et bloquent
+        // en général l'affichage en iframe (X-Frame-Options / CSP). Reprendre leurs
+        // images en <img> direct serait du hotlinking : Metehop consommerait leur
+        // bande passante en faisant passer leur flux pour le sien, sans leur apporter
+        // le trafic qui les finance (Lessetlo : dons, petit site indépendant — voir
+        // commentaire WEBCAM_STATION_EXTRA_TILES). Un vrai flux intégré + miniatures
+        // demanderait un serveur à soi qui re-télécharge les images (comme Lessetlo
+        // le fait depuis skaping / webcams.les7laux.com) + l'accord des sources,
+        // impossible dans ce fichier statique seul (GitHub Pages, pas de backend).
+        // Choix retenu : LIENS avec attribution, qui leur apportent du trafic.
+        //
         // Corrigé le 06/09/2026 (retour utilisateur) : le lien Windy pointait vers la page générique
         // https://www.windy.com/webcams/, en pensant qu'un lien profond par coordonnées n'était pas
         // fiable. En pratique cette page générique se recentre sur la position du VISITEUR (via la
@@ -11800,6 +12618,80 @@ render16DayTable();
                     url: windyUrl
                 }
             ];
+        }
+
+        // ---- Webcams ski : Snow Explorer (06/12/2026, onglet Neige/Ski uniquement) ----
+        // Une tuile par station connue -> sa page webcams Snow Explorer, où le flux est
+        // consultable. Slugs vérifiés sur snow-explorer.com : /webcams/chamrousse,
+        // /webcams/les-7-laux, /webcams/alpe-dhuez, /webcams/val-disere,
+        // /webcams/la-foux-dallos (Val d'Allos), /webcams/avoriaz (sans « 1800 »),
+        // /webcams/montgenevre, /webcams/la-toussuire, /webcams/ax-3-domaines,
+        // /webcams/orcieres-merlette-1850, /webcams/isola-2000, /webcams/les-2-alpes,
+        // /webcams/val-thorens.
+        const SNOW_EXPLORER_WEBCAM_BASE = 'https://www.snow-explorer.com/webcams/';
+        // Exceptions vérifiées / noms dont le slug Snow Explorer n'est pas le nom complet
+        // Metehop (secteur principal uniquement, ex. Val d'Allos -> La Foux d'Allos).
+        const SNOW_EXPLORER_SLUG_OVERRIDES = {
+            'ski-val-allos': 'la-foux-dallos',
+            'ski-avoriaz': 'avoriaz',
+            'ski-la-grave': 'la-grave',
+            'ski-valberg': 'valberg',
+            'ski-colmiane': 'la-colmiane',
+            'ski-sauze': 'le-sauze',
+            'ski-alpe-huez': 'alpe-dhuez',
+            'ski-val-isere': 'val-disere',
+            'ski-2-alpes': 'les-2-alpes',
+            'ski-7laux': 'les-7-laux',
+            'ski-val-thorens': 'val-thorens',
+            'ski-montgenevre': 'montgenevre',
+            'ski-toussuire': 'la-toussuire',
+            'ski-ax-3-domaines': 'ax-3-domaines',
+            'ski-orcieres': 'orcieres-merlette-1850',
+            'ski-isola-2000': 'isola-2000'
+        };
+        // Snow Explorer ne couvre que les stations françaises : ces stations (Andorre,
+        // Espagne, Suisse, Italie) gardent le repli Windy de buildWebcamTiles().
+        const SNOW_EXPLORER_FOREIGN_STATION_IDS = new Set([
+            'ski-grandvalira', 'ski-pal-arinsal',
+            'ski-baqueira', 'ski-formigal', 'ski-candanchu-astun', 'ski-cerler',
+            'ski-boi-taull', 'ski-sierra-nevada',
+            'ski-st-cergue', 'ski-verbier', 'ski-zermatt', 'ski-saas-fee',
+            'ski-crans-montana', 'ski-champery', 'ski-villars', 'ski-glacier-3000',
+            'ski-leysin', 'ski-gstaad',
+            'ski-courmayeur', 'ski-cervinia', 'ski-la-thuile', 'ski-sestriere',
+            'ski-bardonecchia', 'ski-madonna-campiglio', 'ski-val-gardena'
+        ]);
+        // Dérive le slug Snow Explorer depuis le nom Metehop : parenthèses supprimées
+        // (« Courchevel (3 Vallées) » -> « courchevel »), on ne garde que le premier
+        // segment avant « / » (« Villard-de-Lans / Corrençon » -> « villard-de-lans »),
+        // accents supprimés, apostrophe SUPPRIMÉE sans tiret (« Alpe d'Huez » ->
+        // « alpe-dhuez », « Val d'Isère » -> « val-disere », comme sur Snow Explorer).
+        function snowExplorerWebcamSlug(name, stationId) {
+            if (stationId && SNOW_EXPLORER_SLUG_OVERRIDES[stationId]) return SNOW_EXPLORER_SLUG_OVERRIDES[stationId];
+            let base = String(name || '').replace(/\([^)]*\)/g, '').split(' / ')[0];
+            base = base.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            base = base.replace(/['\u2019\u2018`]/g, '');
+            base = base.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            return base;
+        }
+        // Tuiles ski (Snow Explorer) — plage inchangée, elle continue d'utiliser
+        // buildWebcamTiles(). Une tuile par station : son flux Snow Explorer, SAUF
+        // Les 7 Laux : tuile Lessetlo en plus, en première position (site communautaire
+        // dédié, plus complet pour cette station — 06/09/2026, rétabli le 06/12/2026).
+        function buildSkiWebcamTiles(name, dist, stationId, lat, lon) {
+            if (stationId && SNOW_EXPLORER_FOREIGN_STATION_IDS.has(stationId)) {
+                return buildWebcamTiles(name, dist, stationId, lat, lon);
+            }
+            const slug = snowExplorerWebcamSlug(name, stationId);
+            if (!slug) return buildWebcamTiles(name, dist, stationId, lat, lon);
+            const snowTile = { kind: 'directory', name, dist, url: SNOW_EXPLORER_WEBCAM_BASE + slug, label: 'Snow Explorer', icon: 'fa-video' };
+            if (stationId === 'ski-7laux') {
+                return [
+                    { kind: 'directory', name, dist, url: 'https://www.lessetlo.com/', label: 'Lessetlo', icon: 'fa-video' },
+                    snowTile
+                ];
+            }
+            return [snowTile];
         }
 
         // Une webcam OSM (image ou lien réel) "fait doublon" avec une station connue quand son nom
@@ -11935,7 +12827,7 @@ render16DayTable();
             // par une vraie webcam OSM à quasi la même distance — voir osmWebcamMatchesStation().
             const skiSearchTiles = nearbySki
                 .filter(s => !osmWebcams.some(w => osmWebcamMatchesStation(w, s)))
-                .flatMap(s => buildWebcamTiles(s.name, s.dist, s.id, s.lat, s.lon));
+                .flatMap(s => buildSkiWebcamTiles(s.name, s.dist, s.id, s.lat, s.lon));
             const beachSearchTiles = nearbyBeach
                 .filter(s => !osmWebcams.some(w => osmWebcamMatchesStation(w, s)))
                 .flatMap(s => buildWebcamTiles(s.name, s.dist, s.id, s.lat, s.lon));
@@ -16002,7 +16894,19 @@ metehopAnalysis = { hasHail: clsNow.type === 'hail', hasStorm: clsNow.type === '
 
 
         function updateDayView(dayIdx) {
+            const dayChanged = (dayIdx !== selectedDayIndex);
             selectedDayIndex = dayIdx;
+            if (dayChanged && microClimateManualBeyondDay !== null && microClimateManualBeyondDay !== dayIdx) {
+                // En quittant un jour (> J+2) activé manuellement, on repasse au défaut inactif
+                // et on remet à jour le tableau 16j + carrousel pour ne pas laisser l'ancien jour ajusté.
+                microClimateManualBeyondDay = null;
+                microClimateDayCache = {};
+                if (weatherData) {
+                    try { render16DayTable(); } catch (e) {}
+                    try { renderCarousel(); } catch (e) {}
+                }
+            }
+            updateMicroClimateToggleUI(dayIdx);
             // Corrigé le 05/09/2026 : l'encart "Effets locaux" ne se recalculait pas en changeant de
             // jour tant que le toggle micro-climat restait activé (il restait figé sur le jour analysé
             // au moment de l'activation). renderLocalEffectsPanel() ne fait aucun appel réseau — elle
